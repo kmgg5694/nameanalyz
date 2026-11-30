@@ -2,6 +2,36 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+/* ╔════════════════════════════════════════════════════════════╗
+   ║  ★ 풍백테크 관리자 설정 — 지수귀문도 결제·잠금 해제 ★          ║
+   ║  아래 따옴표 '  ' 안의 글자만 바꾸고 저장하면 됩니다.          ║
+   ║  (따옴표와 끝의 쉼표·세미콜론은 지우지 마세요)                 ║
+   ╚════════════════════════════════════════════════════════════╝ */
+
+/* ① 카드·간편결제 링크 주소 (페이앱 등에서 만든 결제 링크)
+      예: 'https://payapp.kr/L/xxxxxx'   ※ 비워 두면 카드결제 버튼이 숨겨집니다 */
+var PAYMENT_LINK_URL = '';
+
+/* ② 계좌이체·송금 안내 문구 (줄을 바꾸려면 \n 을 넣으세요) */
+var BANK_ACCOUNT_INFO = '국민은행 213-21-0595-091\n예금주 김만기 (풍백테크)';
+
+/* ③ 카카오톡 문의 링크 (카카오톡 채널·오픈채팅 주소)
+      예: 'https://pf.kakao.com/_xxxxx/chat'   ※ 비워 두면 문자(010-5694-7817) 보내기로 바뀝니다 */
+var KAKAO_CHAT_URL = '';
+
+/* ④ 오늘의 인증 비밀번호 (결제한 손님에게 알려 줄 코드)
+      바꾸면 예전 코드로 풀었던 손님도 새 코드를 다시 넣어야 합니다 */
+var UNLOCK_CODE = '1234';
+
+/* ⑤ 이용료 표시 (안내 문구에만 쓰임, 실제 금액은 결제 링크에서 정함) */
+var PAY_PRICE = '1,000원';
+
+/* ⑥ 문의 전화·사업자 정보 (안내 문구에 표시) */
+var PAY_TEL = '010-5694-7817';
+var BIZ_INFO = '풍백테크 · 대표 김만기 · 사업자등록번호 883-43-01338';
+/* ══════════════════════ 설정 끝 ══════════════════════ */
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow">
@@ -318,6 +348,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .jgreq{font-size:17px;text-align:center;padding:8px;border-radius:10px;background:#f3ecdc}.jgreq b{font-size:26px;letter-spacing:3px;color:#8b1a1a;margin-left:6px}
 .jgsms{display:block;text-align:center;text-decoration:none;margin-top:8px;background:#2e7d32}
 .jgchkbox{display:flex!important;align-items:center;gap:8px;font-size:17px;margin:12px 0 0!important}.jgchkbox input{width:24px;height:24px}
+.jgcardpay,.jgkakao{display:block;text-align:center;text-decoration:none;margin-top:8px}.jgcardpay{background:#1b64da}.jgkakao{background:#fee500;color:#3c1e1e!important}
+.jgacct-t{font-size:20px;font-weight:800;color:var(--navy);line-height:1.5}
 </style>
 </head>
 <body>
@@ -1710,8 +1742,8 @@ function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear
  ※ 년운·월운 상세 풀이는 지금처럼 잠금 유지.
    ① 오늘의 일운 맞춤 지수귀문도(디지털 부적): 오늘 일운 길흉 → 흉 88 · 평 93 · 길 99
    ② 이달의 지수귀문도 처방: 이번 달 길흉 '한 줄 진단'만 → 흉월 88 · 평월 93 · 길월 99
-   미리보기는 무료, 그림 파일·배경화면 저장과 A4 인쇄는 건당 결제.
- ※ 저장·인쇄는 1건 1,000원 계좌이체 (아래 JG_PAY 에서 금액·계좌 변경) */
+   미리보기는 무료, 그림 파일·배경화면 저장과 A4 인쇄는 결제 후 인증 코드로 잠금 해제.
+ ※ 결제 링크·계좌·카카오톡·인증 코드는 파일 맨 위 '관리자 설정'에서 바꿉니다. */
 const JG_SUM={R:88,G:99,Y:93};
 const JG_CFG={
  day:{title:'오늘의 일운 맞춤 지수귀문도 받기',word:{R:'주의일',G:'상승일',Y:'평운'},head:'오늘 일운 처방',
@@ -1743,9 +1775,9 @@ function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=J
  '<div class="jgmsg" id="'+id('Msg')+'"></div><div class="jgplate jg-keep" id="'+id('Plate')+'"></div><div class="jgmean" id="'+id('Mean')+'"></div>'+
  (k==='day'
   ?'<div class="jgbtns jgbtns2"><button type="button" class="btn" id="'+id('Wall')+'">📱 오늘의 일운 바탕화면 저장</button><button type="button" class="btn" id="'+id('Png')+'">🖼️ 그림 파일 저장</button></div>'+
-   '<div class="hint">스마트폰 바탕화면에 설정하거나 그림 파일로 저장해 오늘 하루 기운을 다지세요. (저장 1건 1,000원)</div></section>'
+   '<div class="hint">스마트폰 바탕화면에 설정하거나 그림 파일로 저장해 오늘 하루 기운을 다지세요. (이용료 '+esc(PAY_PRICE)+')</div></section>'
   :'<div class="jgbtns"><button type="button" class="btn jgwallbtn" id="'+id('Wall')+'">🔒 스마트폰 배경화면 저장</button><button type="button" class="btn" id="'+id('Prn')+'">🔒 A4 인쇄하기</button><button type="button" class="btn sub" id="'+id('Png')+'">🔒 그림 파일 저장</button></div>'+
-   '<div class="hint">'+(C.hint?C.hint+'<br>':'')+'도판 미리보기는 무료입니다. 배경화면·그림 파일 저장과 A4 인쇄는 1건 1,000원입니다.</div></section>');}
+   '<div class="hint">'+(C.hint?C.hint+'<br>':'')+'도판 미리보기는 무료입니다. 배경화면·그림 파일 저장과 A4 인쇄는 결제 후 인증 코드로 열립니다. (이용료 '+esc(PAY_PRICE)+')</div></section>');}
 function jgOpt(k){const J=JG[k];return {theme:J.theme,textMode:J.mode,rxDate:k==='day'?jgToday():null};}
 function jgDraw(k){const J=JG[k],$k=x=>$('jg'+k+x);const B=jgBirth();const key=[B.name,B.year,B.month,B.day,J.S].join('|');
  if(key!==J.key){J.key=key;const r=JISU.make(Object.assign({S:J.S},B));
@@ -1773,36 +1805,30 @@ function jgMount(dayScore){
  jgMountOne('day',lightOf(dayScore));
  jgMountOne('month',jgMonthLight(ST.P));
  $('simple').querySelectorAll('.jgday').forEach(b=>b.onclick=()=>{const c=$('jgdayCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});});}
-/* ================= 건당 결제 (1건 1,000원 · 계좌이체 · 자동 열림) =================
- 손님이 계좌로 입금하고 [입금 완료 · 저장하기]를 누르면 바로 저장됩니다. (풍백테크가 코드를 보낼 필요 없음)
- ※ 입금 확인은 자동으로 되지 않습니다. 통장에 들어온 입금은 선생님이 나중에 확인하시면 됩니다.
- ※ 한 번 저장한 도판(같은 이름·생년월일·정합수·처방일)은 이 기기에서 다시 돈을 내지 않고 저장됩니다. */
-const JG_PAY={price:'1,000원',bank:'국민은행',acct:'213-21-0595-091',holder:'김만기 (풍백테크)',tel:'010-5694-7817',
- biz:'풍백테크 · 대표 김만기 · 사업자등록번호 883-43-01338'};
-function jgP2(n){return String(n).padStart(2,'0');}
-function jgReqNo(k){const J=JG[k],B=jgBirth(),t=jgToday();const per=k==='day'?'D'+t.y+jgP2(t.m)+jgP2(t.d):'M'+t.y+jgP2(t.m);
- return String(parseInt(mhHash('req|'+B.name+'|'+B.year+'-'+B.month+'-'+B.day+'|'+J.st.S+'|'+per).slice(0,8),16)%900000+100000);}
-function jgPaid(){try{return JSON.parse(localStorage.getItem('jg_paid')||'[]');}catch(e){return [];}}
-function jgAuthed(k){return jgPaid().indexOf(jgReqNo(k))>=0;}
+/* ================= 결제 안내 + 인증 코드 잠금 해제 =================
+ 설정값(PAYMENT_LINK_URL·BANK_ACCOUNT_INFO·KAKAO_CHAT_URL·UNLOCK_CODE)은 이 파일 맨 위 '관리자 설정'에 있습니다.
+ 인증 코드를 한 번 넣으면 이 브라우저에서 그날 하루 동안 다시 묻지 않습니다. */
+function jgDayKey(){const t=jgToday();return t.y+'-'+t.m+'-'+t.d;}
+function jgAuthed(){try{const r=JSON.parse(localStorage.getItem('jg_unlock')||'null');
+ return !!r&&r.d===jgDayKey()&&r.c===mhHash('jisu|'+UNLOCK_CODE);}catch(e){return false;}}
 function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름과 생년월일을 넣어 도판을 만들어 주세요.';return;}
- if(jgAuthed(k)){fn();return;}
- const req=jgReqNo(k),P=JG_PAY;
- openM('🐢 지수귀문도 저장 (1건 '+P.price+')','<div class="authf jgpay">'+
-  '<p class="jgstep"><b>① 아래 계좌로 '+P.price+'을 보내 주세요.</b></p>'+
-  '<div class="jgacct"><span>'+P.bank+'</span><b>'+P.acct+'</b><span>예금주 '+esc(P.holder)+'</span><button type="button" class="btn sub" id="jgCopyAcct">계좌번호 복사</button></div>'+
-  '<p class="jgstep"><b>② 입금하신 분 이름을 적어 주세요.</b></p>'+
-  '<input id="jgPayer" autocomplete="name" placeholder="입금자 이름">'+
-  '<label class="jgchkbox"><input type="checkbox" id="jgAgree"> '+P.price+'을 입금했습니다.</label>'+
-  '<div class="am" id="jgAM"></div><button type="button" class="btn" id="jgOk">입금 완료 · 저장하기</button>'+
-  '<div class="hint" style="margin-top:8px">한 번 저장한 도판은 이 휴대폰에서 다시 내지 않고 저장할 수 있습니다. 정합수나 날짜가 바뀌면 새 도판(1건)입니다.<br>문의 '+P.tel+' · '+esc(P.biz)+'</div></div>');
- $('jgCopyAcct').onclick=()=>{const t=P.bank+' '+P.acct;const ok=()=>{$('jgAM').textContent='계좌번호를 복사했습니다: '+t;};
+ if(jgAuthed()){fn();return;}
+ const tel=String(PAY_TEL||'').replace(/[^0-9]/g,'');
+ const chat=KAKAO_CHAT_URL?'<a class="btn jgkakao" href="'+esc(KAKAO_CHAT_URL)+'" target="_blank" rel="noopener">💬 카카오톡으로 입금 확인 및 코드 받기</a>'
+  :'<a class="btn jgkakao" href="sms:'+tel+'?body='+encodeURIComponent('[지수귀문도] 입금했습니다. 입금자명: ')+'">💬 문자로 입금 확인 및 코드 받기 ('+esc(PAY_TEL)+')</a>';
+ openM('🐢 지수귀문도 저장·인쇄 (이용료 '+esc(PAY_PRICE)+')','<div class="authf jgpay">'+
+  (PAYMENT_LINK_URL?'<p class="jgstep"><b>① 카드·간편결제</b></p><a class="btn jgcardpay" href="'+esc(PAYMENT_LINK_URL)+'" target="_blank" rel="noopener">💳 카드·간편결제 링크 바로가기</a><div class="hint">결제를 마치면 결제 완료 안내에서 인증 코드를 확인하세요.</div>':'')+
+  '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'② ':'① ')+'계좌이체 / 카카오페이 송금</b></p>'+
+  '<div class="jgacct"><div class="jgacct-t">'+esc(BANK_ACCOUNT_INFO).replace(/\n/g,'<br>')+'</div><button type="button" class="btn sub" id="jgCopyAcct">계좌 정보 복사</button></div>'+chat+
+  '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'③ ':'② ')+'받으신 인증 코드를 넣어 주세요.</b></p>'+
+  '<input id="jgCode" autocomplete="off" placeholder="인증 코드"><div class="am" id="jgAM"></div><button type="button" class="btn" id="jgOk">🔓 잠금 해제</button>'+
+  '<div class="hint" style="margin-top:8px">한 번 잠금을 풀면 오늘 하루 이 휴대폰에서 바탕화면·그림 파일 저장을 바로 쓰실 수 있습니다.<br>문의 '+esc(PAY_TEL)+' · '+esc(BIZ_INFO)+'</div></div>');
+ $('jgCopyAcct').onclick=()=>{const t=String(BANK_ACCOUNT_INFO).replace(/\n/g,' ');const ok=()=>{$('jgAM').textContent='복사했습니다: '+t;};
   try{navigator.clipboard.writeText(t).then(ok,()=>{$('jgAM').textContent=t;});}catch(e){$('jgAM').textContent=t;}};
- $('jgOk').onclick=()=>{const nm=$('jgPayer').value.trim();
-  if(!nm){$('jgAM').textContent='입금하신 분 이름을 적어 주세요.';return;}
-  if(!$('jgAgree').checked){$('jgAM').textContent='입금하신 뒤 [입금했습니다]에 체크해 주세요.';return;}
-  const L=jgPaid();L.push(req);try{localStorage.setItem('jg_paid',JSON.stringify(L.slice(-200)));localStorage.setItem('jg_payer',nm);}catch(e){}
-  closeM();setTimeout(fn,150);};
- try{const pn=localStorage.getItem('jg_payer');if(pn)$('jgPayer').value=pn;}catch(e){}}
+ const go=()=>{const v=$('jgCode').value.trim();
+  if(v&&v===String(UNLOCK_CODE)){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));}catch(e){}closeM();setTimeout(fn,150);}
+  else $('jgAM').textContent='인증 코드가 맞지 않습니다. 결제 후 받으신 코드를 다시 확인해 주세요.';};
+ $('jgOk').onclick=go;$('jgCode').onkeydown=e=>{if(e.key==='Enter')go();};}
 /* A4 한 장에 도판만 인쇄 */
 function jgPrint(k){let w=$('jgPrint');if(!w){w=document.createElement('div');w.id='jgPrint';document.body.appendChild(w);}
  w.innerHTML=JISU.svg(JG[k].st,jgOpt(k));document.body.classList.add('jg-printing');
