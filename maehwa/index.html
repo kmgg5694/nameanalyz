@@ -311,6 +311,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .jgwallbtn{background:#7a5a12!important;flex:1 1 100%!important}
 #jgdayCard{border:2px solid #c9a227}
 .jgbtns2{flex-wrap:nowrap}.jgbtns2 .btn{flex:1 1 0;min-width:0;font-size:16px;padding:12px 8px;word-break:keep-all;line-height:1.35}.jgbtns2 .btn:first-child{background:#7a5a12}
+.jguse{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f3ecdc;font-size:16px;font-weight:700;color:var(--navy);line-height:1.55;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -1731,7 +1732,7 @@ function jgDayBtn(s){const S=JG_SUM[lightOf(s)];
  return '<button type="button" class="btn jgday">🐢 오늘의 일운 맞춤 지수귀문도 받기 (정합 '+S+') ↓</button>';}
 function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=JISU.DICT.sumMeanings[s];o+='<option value="'+s+'">'+s+(m?' · '+esc(m.title):'')+'</option>';}
  const id=x=>'jg'+k+x;
- return '<section class="card jgcard" id="'+id('Card')+'"><h2>'+(k==='day'?'🐢 ':'')+C.title+'</h2><div class="jgbadge" id="'+id('Badge')+'"></div>'+
+ return '<section class="card jgcard" id="'+id('Card')+'"><h2>'+(k==='day'?'🐢 ':'')+C.title+'</h2><div class="jgbadge" id="'+id('Badge')+'"></div>'+(k==='day'?'<div class="jguse">📌 오늘 시험·계약·면접·여행과 복귀하는 날, 중요한 결정을 하는 날에 쓰시기 바랍니다.</div>':'')+
  '<div class="jgctl"><label>정합수<select id="'+id('Sum')+'">'+o+'</select></label>'+
  '<button type="button" class="btn sub" id="'+id('Lang')+'">한문 보기</button><button type="button" class="btn sub" id="'+id('Theme')+'">먹색으로</button></div>'+
  '<div class="jgmsg" id="'+id('Msg')+'"></div><div class="jgplate jg-keep" id="'+id('Plate')+'"></div><div class="jgmean" id="'+id('Mean')+'"></div>'+
