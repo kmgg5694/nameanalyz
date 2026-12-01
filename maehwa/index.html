@@ -1880,7 +1880,7 @@ function jgZoomClose(){const ov=$('jgZoomOv');if(ov){ov.remove();document.body.s
 window.addEventListener('popstate',()=>{if($('jgZoomOv'))jgZoomClose();});
 /* 부적 받기 버튼을 눌러야 부적 칸이 나옴 */
 function jgShowCard(noScroll){const c=$('jgdayCard');if(!c)return;c.style.display='';
- document.querySelectorAll('.jgday').forEach(b=>b.style.display='none');
+ document.querySelectorAll('.jgday').forEach(b=>{b.textContent='🐢 오늘의 부적 보기 (아래로 이동)';b.onclick=()=>c.scrollIntoView({behavior:'smooth',block:'start'});});
  if(!noScroll)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'start'}),50);}
 /* ================= 결제 안내 + 인증 코드 잠금 해제 =================
  설정값(PAYMENT_LINK_URL·BANK_ACCOUNT_INFO·KAKAO_CHAT_URL·UNLOCK_CODE)은 이 파일 맨 위 '관리자 설정'에 있습니다.
