@@ -367,6 +367,12 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 @media print{#jgResumeBar{display:none!important}}
 @keyframes jgp{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.7)}50%{box-shadow:0 0 0 10px rgba(201,162,39,0)}}.jgpulse{animation:jgp 1.4s infinite}
 .jgpastebtn{display:block;width:100%;font-size:19px!important;padding:16px 10px!important;background:#2e7d32!important;margin:6px 0 4px}
+#jgImgOv{position:fixed;inset:0;z-index:80;background:rgba(10,10,20,.94);display:flex;flex-direction:column;color:#fff}
+#jgImgOv .jgov-top{position:relative;padding:14px 50px 10px 16px;font-size:18px;line-height:1.5;text-align:center;background:#7a5a12}
+#jgImgOv .jgov-top button{position:absolute;right:8px;top:10px;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;border-radius:50%;width:40px;height:40px}
+#jgImgOv .jgov-img{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:10px}
+#jgImgOv .jgov-img img{max-width:100%;height:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+#jgImgOv .jgov-bot{padding:10px 14px 18px;background:#1d2340}#jgImgOv .jgov-bot .btn{display:block;text-align:center;text-decoration:none;background:#1b64da;margin-bottom:8px}#jgImgOv .hint{color:#dfe3ef}
 </style>
 </head>
 <body>
@@ -719,11 +725,16 @@ function svg(st,opt){
 }
 
 /* ---------- 4. 그림 파일(PNG, A4 300dpi) 저장 ---------- */
+/* 카카오톡 등 앱 안 브라우저는 파일 내려받기를 막음 → 그림을 화면에 띄워 길게 눌러 저장하게 함 */
+function isInApp(){return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(navigator.userAgent||'');}
+function inAppHandled(canvas,fileName){if(!isInApp()||typeof window.JISU_INAPP_SAVE!=='function')return false;
+  try{window.JISU_INAPP_SAVE(canvas.toDataURL('image/png'),fileName);return true;}catch(e){return false;}}
 function savePng(svgEl,fileName,onErr){
   var xml=new XMLSerializer().serializeToString(svgEl),img=new Image();
   img.onload=function(){
     var c=document.createElement('canvas');c.width=2480;c.height=3508;
     var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    if(inAppHandled(c,fileName))return;
     c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fileName;
       document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},3000);},'image/png');
   };
@@ -743,6 +754,7 @@ function saveWallpaper(svgEl,fileName,theme,onErr){
     g.strokeStyle=theme==='ink'?'rgba(255,255,255,.35)':'rgba(214,175,72,.75)';g.lineWidth=3;g.strokeRect(px-14,top-14,pw+28,ph+28);
     g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=30;g.shadowOffsetY=8;g.fillStyle='#fff';g.fillRect(px,top,pw,ph);g.restore();
     g.drawImage(img,px,top,pw,ph);
+    if(inAppHandled(c,fileName))return;
     c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fileName;
       document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},3000);},'image/png');
   };
@@ -751,7 +763,7 @@ function saveWallpaper(svgEl,fileName,theme,onErr){
 }
 function fileName(st){return '지수귀문도_'+st.name+'_'+st.year+String(st.M0).padStart(2,'0')+String(st.D0).padStart(2,'0')+'_정합수'+st.S+'.png';}
 
-return {GEO:GEO,DICT:DICT,setDict:function(d){DICT=d;},getDict:function(){return DICT;},
+return {isInApp:isInApp,GEO:GEO,DICT:DICT,setDict:function(d){DICT=d;},getDict:function(){return DICT;},
         check:check,checkHTML:checkHTML,normalize:normalize,findPlate:findPlate,verify:verify,make:make,svg:svg,savePng:savePng,saveWallpaper:saveWallpaper,fileName:fileName,wallName:function(st){return fileName(st).replace('.png','_배경화면.png');},TEXTS:TEXTS};
 })();
 
@@ -1956,6 +1968,15 @@ function jgBackFromPay(){if(JG_PAID_RETURN||!jgWaiting()||jgAuthed())return;
 
 /* 예전에 남은 결제 대기 기록은 지움 (저절로 뜨는 창 없음) */
 try{localStorage.removeItem('jg_waitpay');}catch(e){}
+/* ===== 카카오톡 등 앱 안 화면: 그림을 띄워 길게 눌러 저장 + 크롬으로 열기 ===== */
+window.JISU_INAPP_SAVE=function(dataUrl,fileName){
+ let ov=$('jgImgOv');if(ov)ov.remove();ov=document.createElement('div');ov.id='jgImgOv';
+ const ext=(/KAKAOTALK/i.test(navigator.userAgent)?'kakaotalk://web/openExternal?url='+encodeURIComponent(jgReturnUrl()):'');
+ ov.innerHTML='<div class="jgov-top"><b>👆 아래 그림을 손가락으로 <u>길게 눌러</u><br>[이미지 저장]을 누르세요</b><button type="button" id="jgOvX" aria-label="닫기">✕</button></div>'+
+  '<div class="jgov-img"><img id="jgOvImg" alt="지수귀문도 부적"></div>'+
+  '<div class="jgov-bot">'+(ext?'<a class="btn" id="jgOvExt" href="'+ext+'">🌐 저장이 안 되면: 크롬으로 열어 저장</a>':'')+
+  '<div class="hint">저장된 그림은 갤러리 → 앨범 → 다운로드(또는 KakaoTalk) 앨범에 있습니다. 그림을 열고 ⋮ → 배경화면으로 설정.</div></div>';
+ document.body.appendChild(ov);$('jgOvImg').src=dataUrl;$('jgOvX').onclick=()=>ov.remove();};
 /* --- 결과 영역 우클릭·드래그·복사 방지 --- */
 (function(){const inRes=t=>t&&t.closest&&t.closest('#simple,#mB')&&!t.closest('input,textarea');
  ['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(inRes(e.target))e.preventDefault();},true));
