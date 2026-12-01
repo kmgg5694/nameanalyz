@@ -373,6 +373,18 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 #jgImgOv .jgov-img{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:10px}
 #jgImgOv .jgov-img img{max-width:100%;height:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
 #jgImgOv .jgov-bot{padding:10px 14px 18px;background:#1d2340}#jgImgOv .jgov-bot .btn{display:block;text-align:center;text-decoration:none;background:#1b64da;margin-bottom:8px}#jgImgOv .hint{color:#dfe3ef}
+
+.jgzoombtn{display:block;width:100%;margin:6px 0 8px;font-size:17px}
+.jgplate{cursor:zoom-in}
+#jgZoomOv{position:fixed;inset:0;z-index:85;background:#22222c;display:flex;flex-direction:column}
+#jgZoomOv .jgz-top{display:flex;align-items:center;gap:6px;padding:10px 8px;background:#7a5a12;color:#fff}
+#jgZoomOv .jgz-top button{border:0;border-radius:10px;background:#fff;color:#3a2a05;font-size:18px;font-weight:800;padding:10px 12px}
+#jgZoomOv .jgz-top .jgz-x{margin-left:auto;background:#1d2340;color:#fff}
+#jgZoomOv #jgzPct{min-width:56px;text-align:center;font-weight:800;font-size:17px}
+#jgZoomOv .jgz-box{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;background:#fdf8ec}
+#jgZoomOv .jgz-in{margin:0 auto}
+#jgZoomOv .jgz-in svg{display:block;width:100%;height:auto}
+#jgZoomOv .jgz-hint{padding:10px 12px 16px;background:#1d2340;color:#fff;text-align:center;font-size:17px}
 </style>
 </head>
 <body>
@@ -1803,7 +1815,7 @@ function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=J
  return '<section class="card jgcard" id="'+id('Card')+'"'+(k==='day'?' style="display:none"':'')+'><h2>'+(k==='day'?'🐢 ':'')+C.title+'</h2><div class="jgbadge" id="'+id('Badge')+'"></div>'+(k==='day'?'<div class="jguse">📌 오늘 시험·계약·면접·여행과 복귀하는 날, 중요한 결정을 하는 날에 쓰시기 바랍니다.</div>':'')+
  '<div class="jgctl"><label>정합수<select id="'+id('Sum')+'">'+o+'</select></label>'+
  '<button type="button" class="btn sub" id="'+id('Lang')+'">한문 보기</button><button type="button" class="btn sub" id="'+id('Theme')+'">먹색으로</button></div>'+
- '<div class="jgmsg" id="'+id('Msg')+'"></div><div class="jgplate jg-keep" id="'+id('Plate')+'"></div><div class="jgmean" id="'+id('Mean')+'"></div>'+
+ '<div class="jgmsg" id="'+id('Msg')+'"></div><button type="button" class="btn sub jgzoombtn" id="'+id('Zoom')+'">🔍 부적 크게 보기 (위아래로 밀어서 보기)</button><div class="jgplate jg-keep" id="'+id('Plate')+'" title="누르면 크게 보입니다"></div><div class="jgmean" id="'+id('Mean')+'"></div>'+
  (k==='day'
   ?'<div class="jgbtns jgbtns2"><button type="button" class="btn" id="'+id('Wall')+'">📱 오늘의 일운 바탕화면 저장</button><button type="button" class="btn" id="'+id('Png')+'">🖼️ 그림 파일 저장</button></div>'+
    '<div class="hint">스마트폰 바탕화면에 설정하거나 그림 파일로 저장해 오늘 하루 기운을 다지세요. (이용료 '+esc(PAY_PRICE)+')</div></section>'
@@ -1830,12 +1842,32 @@ function jgMountOne(k,light){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);if(!$k(
  const err=()=>{$k('Msg').textContent='파일을 만들지 못했습니다. 다시 시도해 주세요.';};
  $k('Png').onclick=()=>jgAuth(k,()=>JISU.savePng($k('Plate').querySelector('svg'),jgFile(k,false),err));
  $k('Wall').onclick=()=>jgAuth(k,()=>JISU.saveWallpaper($k('Plate').querySelector('svg'),jgFile(k,true),J.theme,err));
+ $k('Zoom').onclick=()=>jgZoom(k);$k('Plate').onclick=()=>jgZoom(k);
  if($k('Prn'))$k('Prn').onclick=()=>jgAuth(k,()=>jgPrint(k));
  jgDraw(k);}
 function jgMount(dayScore){
  jgMountOne('day',lightOf(dayScore));
  $('simple').querySelectorAll('.jgday').forEach(b=>b.onclick=()=>{jgShowCard();});
  if(jgAuthed())jgShowCard(true);}
+/* 부적 크게 보기: 화면 가득 크게 띄우고 손가락으로 위아래·좌우로 밀어서 봄, ＋/－ 단추로 크기 조절 */
+function jgZoom(k){const src=$('jg'+k+'Plate')&&$('jg'+k+'Plate').querySelector('svg');if(!src)return;
+ jgZoomClose(true);const ov=document.createElement('div');ov.id='jgZoomOv';
+ ov.innerHTML='<div class="jgz-top"><button type="button" id="jgzMinus">－ 작게</button><span id="jgzPct"></span><button type="button" id="jgzPlus">＋ 크게</button><button type="button" id="jgzClose" class="jgz-x">✕ 닫기</button></div>'+
+  '<div class="jgz-box" id="jgzBox"><div class="jgz-in" id="jgzIn"></div></div>'+
+  '<div class="jgz-hint">👆 손가락으로 위아래·좌우로 밀어서 숫자를 확인하세요</div>';
+ document.body.appendChild(ov);const svg=src.cloneNode(true);svg.removeAttribute('width');svg.removeAttribute('height');$('jgzIn').appendChild(svg);
+ document.body.style.overflow='hidden';
+ const box=$('jgzBox'),inn=$('jgzIn');let sc=2;
+ const set=(v)=>{const cx=(box.scrollLeft+box.clientWidth/2)/Math.max(1,inn.offsetWidth),cy=(box.scrollTop+box.clientHeight/2)/Math.max(1,inn.offsetHeight);
+  sc=Math.max(1,Math.min(4,v));inn.style.width=(sc*100)+'%';$('jgzPct').textContent=Math.round(sc*100)+'%';
+  box.scrollLeft=cx*inn.offsetWidth-box.clientWidth/2;box.scrollTop=cy*inn.offsetHeight-box.clientHeight/2;};
+ inn.style.width='200%';$('jgzPct').textContent='200%';
+ box.scrollLeft=(inn.offsetWidth-box.clientWidth)/2;box.scrollTop=0;
+ $('jgzPlus').onclick=()=>set(sc+0.5);$('jgzMinus').onclick=()=>set(sc-0.5);
+ $('jgzClose').onclick=()=>{try{if(history.state&&history.state.jgz)history.back();else jgZoomClose();}catch(e){jgZoomClose();}};
+ try{history.pushState({jgz:1},'');}catch(e){}}
+function jgZoomClose(){const ov=$('jgZoomOv');if(ov){ov.remove();document.body.style.overflow='';}}
+window.addEventListener('popstate',()=>{if($('jgZoomOv'))jgZoomClose();});
 /* 부적 받기 버튼을 눌러야 부적 칸이 나옴 */
 function jgShowCard(noScroll){const c=$('jgdayCard');if(!c)return;c.style.display='';
  document.querySelectorAll('.jgday').forEach(b=>b.style.display='none');
