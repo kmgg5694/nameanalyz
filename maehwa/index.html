@@ -350,6 +350,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .jgchkbox{display:flex!important;align-items:center;gap:8px;font-size:17px;margin:12px 0 0!important}.jgchkbox input{width:24px;height:24px}
 .jgcardpay,.jgkakao{display:block;text-align:center;text-decoration:none;margin-top:8px}.jgcardpay{background:#1b64da}.jgkakao{background:#fee500;color:#3c1e1e!important}
 .jgacct-t{font-size:20px;font-weight:800;color:var(--navy);line-height:1.5}
+.jgacctnum{display:block;width:100%;text-align:center;font-size:24px!important;font-weight:800;letter-spacing:2px;color:var(--navy);border:1px dashed #b9a77a;border-radius:8px;padding:6px;margin:6px 0 4px;background:#fff;-webkit-user-select:text;user-select:text}
+.jgstep2{margin:10px 0 4px;font-size:15.5px;line-height:1.55;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -1813,17 +1815,23 @@ function jgAuthed(){try{const r=JSON.parse(localStorage.getItem('jg_unlock')||'n
 function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름과 생년월일을 넣어 도판을 만들어 주세요.';return;}
  if(jgAuthed()){fn();return;}
  const tel=String(PAY_TEL||'').replace(/[^0-9]/g,'');
+ const am=String(BANK_ACCOUNT_INFO).match(/\d[\d-]{6,}\d/);const acct=am?am[0].replace(/-/g,''):'';
  const chat=KAKAO_CHAT_URL?'<a class="btn jgkakao" href="'+esc(KAKAO_CHAT_URL)+'" target="_blank" rel="noopener">💬 카카오톡으로 입금 확인 및 코드 받기</a>'
   :'<a class="btn jgkakao" href="sms:'+tel+'?body='+encodeURIComponent('[지수귀문도] 입금했습니다. 입금자명: ')+'">💬 문자로 입금 확인 및 코드 받기 ('+esc(PAY_TEL)+')</a>';
  openM('🐢 지수귀문도 저장 (이용료 '+esc(PAY_PRICE)+')','<div class="authf jgpay">'+
   (PAYMENT_LINK_URL?'<p class="jgstep"><b>① 카드·간편결제</b></p><a class="btn jgcardpay" href="'+esc(PAYMENT_LINK_URL)+'" target="_blank" rel="noopener">💳 카드·간편결제 링크 바로가기</a><div class="hint">결제를 마치면 결제 완료 안내에서 인증 코드를 확인하세요.</div>':'')+
   '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'② ':'① ')+'계좌이체 / 카카오페이 송금</b></p>'+
-  '<div class="jgacct"><div class="jgacct-t">'+esc(BANK_ACCOUNT_INFO).replace(/\n/g,'<br>')+'</div><button type="button" class="btn sub" id="jgCopyAcct">계좌 정보 복사</button></div>'+chat+
+  '<div class="jgacct"><div class="jgacct-t">'+esc(BANK_ACCOUNT_INFO).replace(/\n/g,'<br>')+'</div>'+(acct?'<input class="jgacctnum" id="jgAcctNum" readonly value="'+acct+'"><button type="button" class="btn sub" id="jgCopyAcct">계좌번호 복사</button><div class="hint">은행 앱 받는 계좌번호 칸에 붙여넣으세요. 복사가 안 되면 위 숫자를 길게 눌러 복사하세요.</div>':'')+'</div>'+
+  '<p class="jgstep2">입금하신 뒤 아래 버튼으로 <b>입금자 이름</b>을 보내 주시면, 확인 후 <b>인증 코드</b>를 보내 드립니다.</p>'+chat+
   '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'③ ':'② ')+'받으신 인증 코드를 넣어 주세요.</b></p>'+
   '<input id="jgCode" autocomplete="off" placeholder="인증 코드"><div class="am" id="jgAM"></div><button type="button" class="btn" id="jgOk">🔓 잠금 해제</button>'+
   '<div class="hint" style="margin-top:8px">한 번 잠금을 풀면 오늘 하루 이 휴대폰에서 바탕화면·그림 파일 저장을 바로 쓰실 수 있습니다.<br>문의 '+esc(PAY_TEL)+' · '+esc(BIZ_INFO)+'</div></div>');
- $('jgCopyAcct').onclick=()=>{const t=String(BANK_ACCOUNT_INFO).replace(/\n/g,' ');const ok=()=>{$('jgAM').textContent='복사했습니다: '+t;};
-  try{navigator.clipboard.writeText(t).then(ok,()=>{$('jgAM').textContent=t;});}catch(e){$('jgAM').textContent=t;}};
+ if($('jgCopyAcct'))$('jgCopyAcct').onclick=()=>{const el=$('jgAcctNum');let ok=false;
+  try{el.removeAttribute('readonly');el.focus();el.select();el.setSelectionRange(0,acct.length);ok=document.execCommand('copy');}catch(e){}
+  el.setAttribute('readonly','');el.blur();
+  const done=()=>{$('jgCopyAcct').textContent='✅ 복사했습니다 ('+acct+')';};
+  if(ok){done();return;}
+  try{navigator.clipboard.writeText(acct).then(done,()=>{$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';});}catch(e){$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';}};
  const go=()=>{const v=$('jgCode').value.trim();
   if(v&&v===String(UNLOCK_CODE)){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));}catch(e){}closeM();setTimeout(fn,150);}
   else $('jgAM').textContent='인증 코드가 맞지 않습니다. 결제 후 받으신 코드를 다시 확인해 주세요.';};
