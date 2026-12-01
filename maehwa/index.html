@@ -36,6 +36,8 @@ var PAYAPP_USERID = 'kmgg5694';
 var PAYAPP_SHOPNAME = '풍백테크';
 var PAYAPP_GOODNAME = '지수귀문도 일운 도판';
 var PAYAPP_PRICE = '1000';
+/* 결제창으로 바로 넘어가기 위한 연락처 (손님에게 휴대폰 번호를 묻지 않음 · 결제 알림은 이 번호로) */
+var PAYAPP_RECVPHONE = '01056947817';
 /* ══════════════════════ 설정 끝 ══════════════════════ */
 </script>
 <script src="https://lite.payapp.kr/public/api/v2/payapp-lite.js"></script>
@@ -1886,6 +1888,7 @@ function jgPayAppCall(){try{if(typeof PayApp==='undefined'||!window.PAYAPP_USERI
  PayApp.setDefault('userid',PAYAPP_USERID);PayApp.setDefault('shopname',PAYAPP_SHOPNAME);
  PayApp.setParam('goodname',PAYAPP_GOODNAME);PayApp.setParam('price',String(PAYAPP_PRICE));
  PayApp.setParam('smsuse','n');PayApp.setParam('returnurl',back);
+ if(window.PAYAPP_RECVPHONE){PayApp.setParam('recvphone',String(PAYAPP_RECVPHONE));PayApp.setParam('redirectpay','1');}
  PayApp.setParam('openpaytype','card,kakaopay,naverpay,tosspay,payco,smilepay,applepay,rbank');
  PayApp.setParam('var1','jisu-'+jgDayKey());
  (PayApp.call||PayApp.payrequest).call(PayApp);return true;}catch(e){return false;}}
