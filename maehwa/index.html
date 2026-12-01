@@ -26,6 +26,8 @@ var UNLOCK_CODE = '1234';
 /* 결제 확인 창구 주소 (Cloudflare Worker). 비어 있으면 예전 방식(인증 코드·주문번호 모양만 확인).
    채우면: 진짜 결제된 것만 열림, 1234 같은 코드는 더 이상 안 통함 */
 var JISU_VERIFY_URL = '';
+/* 방문자 통계 (Cloudflare Web Analytics) 토큰. 비어 있으면 통계 안 씀 */
+var JISU_CF_TOKEN = '';
 
 /* ⑤ 이용료 표시 (안내 문구에만 쓰임, 실제 금액은 결제 링크에서 정함) */
 var PAY_PRICE = '1,000원';
@@ -44,6 +46,7 @@ var PAYAPP_RECVPHONE = '01056947817';
 /* ══════════════════════ 설정 끝 ══════════════════════ */
 </script>
 <script src="https://lite.payapp.kr/public/api/v2/payapp-lite.js"></script>
+<script>(function(){try{if(!window.JISU_CF_TOKEN)return;var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon',JSON.stringify({token:window.JISU_CF_TOKEN}));document.head.appendChild(s);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow">
