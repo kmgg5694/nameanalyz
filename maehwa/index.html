@@ -23,6 +23,9 @@ var KAKAO_CHAT_URL = '';
 /* ④ 오늘의 인증 비밀번호 (결제한 손님에게 알려 줄 코드)
       바꾸면 예전 코드로 풀었던 손님도 새 코드를 다시 넣어야 합니다 */
 var UNLOCK_CODE = '1234';
+/* 결제 확인 창구 주소 (Cloudflare Worker). 비어 있으면 예전 방식(인증 코드·주문번호 모양만 확인).
+   채우면: 진짜 결제된 것만 열림, 1234 같은 코드는 더 이상 안 통함 */
+var JISU_VERIFY_URL = '';
 
 /* ⑤ 이용료 표시 (안내 문구에만 쓰임, 실제 금액은 결제 링크에서 정함) */
 var PAY_PRICE = '1,000원';
@@ -1797,6 +1800,11 @@ function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear
  h+='<section class="card cta">더 자세한 풀이와 상담은<br><a href="tel:01056947817">📞 풍백테크 010-5694-7817</a></section>';
  if(typeof ttsStop==='function'&&TTS_ON)ttsStop();if(typeof plRender==='function')plRender();$('simple').innerHTML=h;applyLang($('simple'));
  jgMount(s);}
+/* ===== 결제 확인 창구(Cloudflare Worker) — 관리자 설정 JISU_VERIFY_URL 이 있으면 서버로 진짜 결제를 확인 ===== */
+const JG_VERIFY=String(window.JISU_VERIFY_URL||'').trim().replace(/\/+$/,'');
+function jgNewTok(){const a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');}
+function jgTok(){try{let t=localStorage.getItem('jg_tok');if(!t){t=jgNewTok();localStorage.setItem('jg_tok',t);}return t;}catch(e){return jgNewTok();}}
+function jgVerify(qs,cb){fetch(JG_VERIFY+'/check?'+qs,{cache:'no-store'}).then(r=>r.json()).then(d=>cb(!!(d&&d.ok),d)).catch(()=>cb(null));}
 /* 결제 완료 후 돌아온 화면인지 (페이지를 열 때 한 번 판단) */
 const JG_PAID_RETURN=/[?&]jgpaid=1(&|$)/.test(location.search);
 /* ================= 지수귀문도 연동 (맛보기 화면) =================
@@ -1931,7 +1939,12 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
   const done=()=>{$('jgCopyAcct').textContent='✅ 복사했습니다 ('+acct+')';};
   if(ok){done();return;}
   try{navigator.clipboard.writeText(acct).then(done,()=>{$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';});}catch(e){$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';}};
+ const ok=()=>{try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');}catch(e){}closeM();jgLockAll();setTimeout(fn,150);};
  const go=()=>{const v=$('jgCode').value.trim();
+  if(JG_VERIFY){if(!v)return;$('jgAM').textContent='확인 중입니다…';
+   jgVerify('code='+encodeURIComponent(v.replace(/\s/g,'')),(res,d)=>{if(res)ok();
+    else if(res===null)$('jgAM').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';
+    else $('jgAM').textContent=d&&d.reason==='used'?'이 주문번호는 이미 여러 번 사용되었습니다. 문의: 010-5694-7817':'결제가 확인되지 않습니다. 영수증의 주문번호(숫자)를 다시 확인해 주세요. 결제 직후라면 1분 뒤 다시 눌러 주세요.';});return;}
   if(v&&(v===String(UNLOCK_CODE)||(PAYMENT_LINK_URL&&jgOrderOk(v)))){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');}catch(e){}closeM();jgLockAll();setTimeout(fn,150);}
   else $('jgAM').textContent='주문번호 또는 인증 코드가 맞지 않습니다. 오늘 결제한 영수증의 주문번호(숫자)를 다시 확인해 주세요.';};
  if($('jgCardPay'))$('jgCardPay').onclick=e=>{e.preventDefault();
@@ -1967,7 +1980,7 @@ function jgResumeCheck(){if(JG_PAID_RETURN||jgWaiting())return;const r=jgResumeD
 
 
 /* ===== 페이앱 JS 결제창: 결제 완료 후 returnurl(매화역수)로 돌아오게 ===== */
-function jgReturnUrl(){const q=new URLSearchParams();q.set('jgpaid','1');
+function jgReturnUrl(){const q=new URLSearchParams();q.set('jgpaid','1');if(JG_VERIFY)q.set('k',jgTok());
  const v=id=>$(id)?String($(id).value):'';
  q.set('n',v('iName').trim());q.set('g',v('iSex'));q.set('c',v('iCal'));q.set('y',v('iY'));q.set('m',v('iM'));q.set('d',v('iD'));
  q.set('t',v('iT'));q.set('u',$('iTU')&&$('iTU').checked?'1':'0');q.set('s',String(JG.day.S||''));
@@ -1981,7 +1994,8 @@ function jgPayAppCall(){try{if(typeof PayApp==='undefined'||typeof PayApp.payreq
  if(!window.PAYAPP_RECVPHONE)return false;
  PayApp.setParam('recvphone',String(PAYAPP_RECVPHONE));PayApp.setParam('redirectpay','1');
  PayApp.setParam('openpaytype','card,kakaopay,naverpay,tosspay,payco,smilepay,applepay,rbank');
- PayApp.setParam('var1','jisu-'+jgDayKey());
+ if(JG_VERIFY){let t=jgNewTok();try{localStorage.setItem('jg_tok',t);}catch(e){}PayApp.setParam('var1','jisu-'+t);PayApp.setParam('feedbackurl',JG_VERIFY+'/feedback');PayApp.setParam('checkretry','y');PayApp.setParam('returnurl',jgReturnUrl());}
+ else PayApp.setParam('var1','jisu-'+jgDayKey());
  PayApp.payrequest();return true;}catch(e){return false;}}
 /* 결제 후 돌아왔을 때: 입력값 복원 → 운세 다시 보기 → 잠금 해제 → 바탕화면 저장 버튼 강조 */
 function jgReturnFromPay(){if(!JG_PAID_RETURN)return;
@@ -1993,15 +2007,24 @@ function jgReturnFromPay(){if(!JG_PAID_RETURN)return;
  Object.keys(map).forEach(k=>{const v=q.get(k);if(v!==null&&v!=='')f[map[k]]=v;});
  if(q.get('u')!==null)f.iTU=q.get('u')==='1';
  const S=+(q.get('s')||(saved&&saved.S)||0);
- jgUnlockToday();
+ const tok=q.get('k')||(()=>{try{return localStorage.getItem('jg_tok');}catch(e){return '';}})()||'';
+ const pend=!!JG_VERIFY;if(!pend)jgUnlockToday();
  JG_FIELDS.forEach(id=>{if($(id)&&f[id]!=null)$(id).value=f[id];});if($('iTU'))$('iTU').checked=!!f.iTU;
  if(!f.iName)return;
  if($('go'))$('go').click();
  let tries=0;const wait=setInterval(()=>{tries++;const c=$('jgdayCard');
   if(c&&JG.day.st){clearInterval(wait);jgShowCard(true);if(S&&S!==JG.day.S){JG.day.S=S;$('jgdaySum').value=S;jgDraw('day');}
-   $('jgdayMsg').innerHTML='<b style="color:#2e7d32;font-size:17px">✅ 결제가 완료되었습니다. 아래 [📱 오늘의 일운 바탕화면 저장]을 누르세요.</b>';
-   $('jgdayWall').classList.add('jgpulse');c.scrollIntoView({behavior:'smooth',block:'start'});
-   setTimeout(()=>{try{jgSaveWallNow();$('jgdayMsg').innerHTML='<b style="color:#2e7d32;font-size:17px">✅ 결제가 완료되어 바탕화면 그림을 저장했습니다. 사진(갤러리) → 다운로드 앨범에서 바탕화면으로 설정하세요. 저장이 안 됐으면 아래 [📱 오늘의 일운 바탕화면 저장]을 누르세요.</b>';}catch(e){}},900);}
+   c.scrollIntoView({behavior:'smooth',block:'start'});
+   const done=()=>{$('jgdayMsg').innerHTML='<b style="color:#2e7d32;font-size:17px">✅ 결제가 완료되었습니다. 아래 [📱 오늘의 일운 바탕화면 저장]을 누르세요.</b>';
+   $('jgdayWall').classList.add('jgpulse');
+   setTimeout(()=>{try{jgSaveWallNow();$('jgdayMsg').innerHTML='<b style="color:#2e7d32;font-size:17px">✅ 결제가 완료되어 바탕화면 그림을 저장했습니다. 사진(갤러리) → 다운로드 앨범에서 바탕화면으로 설정하세요. 저장이 안 됐으면 아래 [📱 오늘의 일운 바탕화면 저장]을 누르세요.</b>';}catch(e){}},900);};
+   if(!pend){done();return;}
+   $('jgdayMsg').innerHTML='<b style="color:#1b64da;font-size:17px">⏳ 결제를 확인하고 있습니다… 잠시만 기다려 주세요.</b>';
+   let n=0;const chk=()=>{n++;jgVerify('tok='+encodeURIComponent(tok),res=>{
+    if(res){jgUnlockToday();done();}
+    else if(n<12)setTimeout(chk,2500);
+    else $('jgdayMsg').innerHTML='<b style="color:#b22222;font-size:16px">결제가 아직 확인되지 않습니다. 결제를 마치셨다면 부적의 [💳 결제하고 부적 열기] → ③ 칸에 영수증의 주문번호를 넣어 주세요. (문의 010-5694-7817)</b>';});};
+   chk();}
   else if(tries>50)clearInterval(wait);},200);}
 window.addEventListener('load',()=>setTimeout(jgReturnFromPay,700));
 /* 카카오톡 등 앱 안 화면 → 크롬으로 옮겨 열기 (결제 후 매화역수로 돌아오도록) */
