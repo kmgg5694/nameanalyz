@@ -1809,6 +1809,11 @@ function jgMount(dayScore){
 /* ================= 결제 안내 + 인증 코드 잠금 해제 =================
  설정값(PAYMENT_LINK_URL·BANK_ACCOUNT_INFO·KAKAO_CHAT_URL·UNLOCK_CODE)은 이 파일 맨 위 '관리자 설정'에 있습니다.
  인증 코드를 한 번 넣으면 이 브라우저에서 그날 하루 동안 다시 묻지 않습니다. */
+/* 페이앱 영수증 주문번호(예: 261201142000781701 — 앞 6자리가 결제한 날 YYMMDD, 다음 4자리가 시·분)로도 잠금 해제 */
+function jgOrderOk(v){v=String(v).replace(/\D/g,'');if(!/^\d{16,20}$/.test(v))return false;
+ const f=x=>String(x.getFullYear()).slice(2)+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');
+ const n=new Date(),y=new Date(n.getTime()-864e5),hh=+v.slice(6,8),mm=+v.slice(8,10);
+ return (v.slice(0,6)===f(n)||v.slice(0,6)===f(y))&&hh<24&&mm<60;}
 function jgDayKey(){const t=jgToday();return t.y+'-'+t.m+'-'+t.d;}
 function jgAuthed(){try{const r=JSON.parse(localStorage.getItem('jg_unlock')||'null');
  return !!r&&r.d===jgDayKey()&&r.c===mhHash('jisu|'+UNLOCK_CODE);}catch(e){return false;}}
@@ -1819,12 +1824,12 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
  const chat=KAKAO_CHAT_URL?'<a class="btn jgkakao" href="'+esc(KAKAO_CHAT_URL)+'" target="_blank" rel="noopener">💬 카카오톡으로 입금 확인 및 코드 받기</a>'
   :'<a class="btn jgkakao" href="sms:'+tel+'?body='+encodeURIComponent('[지수귀문도] 입금했습니다. 입금자명: ')+'">💬 문자로 입금 확인 및 코드 받기 ('+esc(PAY_TEL)+')</a>';
  openM('🐢 지수귀문도 저장 (이용료 '+esc(PAY_PRICE)+')','<div class="authf jgpay">'+
-  (PAYMENT_LINK_URL?'<p class="jgstep"><b>① 카드·간편결제</b></p><a class="btn jgcardpay" href="'+esc(PAYMENT_LINK_URL)+'" target="_blank" rel="noopener">💳 카드·간편결제 링크 바로가기</a><div class="hint">결제를 마치면 결제 완료 안내에서 인증 코드를 확인하세요.</div>':'')+
+  (PAYMENT_LINK_URL?'<p class="jgstep"><b>① 카드·간편결제</b></p><a class="btn jgcardpay" href="'+esc(PAYMENT_LINK_URL)+'" target="_blank" rel="noopener">💳 카드·간편결제 링크 바로가기</a><div class="hint">결제를 마치면 나오는 <b>영수증의 주문번호</b>(숫자 18자리)를 아래 칸에 넣으세요.</div>':'')+
   '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'② ':'① ')+'계좌이체 / 카카오페이 송금</b></p>'+
   '<div class="jgacct"><div class="jgacct-t">'+esc(BANK_ACCOUNT_INFO).replace(/\n/g,'<br>')+'</div>'+(acct?'<input class="jgacctnum" id="jgAcctNum" readonly value="'+acct+'"><button type="button" class="btn sub" id="jgCopyAcct">계좌번호 복사</button><div class="hint">은행 앱 받는 계좌번호 칸에 붙여넣으세요. 복사가 안 되면 위 숫자를 길게 눌러 복사하세요.</div>':'')+'</div>'+
   '<p class="jgstep2">입금하신 뒤 아래 버튼으로 <b>입금자 이름</b>을 보내 주시면, 확인 후 <b>인증 코드</b>를 보내 드립니다.</p>'+chat+
-  '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'③ ':'② ')+'받으신 인증 코드를 넣어 주세요.</b></p>'+
-  '<input id="jgCode" autocomplete="off" placeholder="인증 코드"><div class="am" id="jgAM"></div><button type="button" class="btn" id="jgOk">🔓 잠금 해제</button>'+
+  '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'③ 영수증의 주문번호 또는 받으신 인증 코드를 넣어 주세요.':'② 받으신 인증 코드를 넣어 주세요.')+'</b></p>'+
+  '<input id="jgCode" autocomplete="off" inputmode="numeric" placeholder="'+(PAYMENT_LINK_URL?'주문번호 또는 인증 코드':'인증 코드')+'"><div class="am" id="jgAM"></div><button type="button" class="btn" id="jgOk">🔓 잠금 해제</button>'+
   '<div class="hint" style="margin-top:8px">한 번 잠금을 풀면 오늘 하루 이 휴대폰에서 바탕화면·그림 파일 저장을 바로 쓰실 수 있습니다.<br>문의 '+esc(PAY_TEL)+' · '+esc(BIZ_INFO)+'</div></div>');
  if($('jgCopyAcct'))$('jgCopyAcct').onclick=()=>{const el=$('jgAcctNum');let ok=false;
   try{el.removeAttribute('readonly');el.focus();el.select();el.setSelectionRange(0,acct.length);ok=document.execCommand('copy');}catch(e){}
@@ -1833,8 +1838,8 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
   if(ok){done();return;}
   try{navigator.clipboard.writeText(acct).then(done,()=>{$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';});}catch(e){$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';}};
  const go=()=>{const v=$('jgCode').value.trim();
-  if(v&&v===String(UNLOCK_CODE)){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));}catch(e){}closeM();setTimeout(fn,150);}
-  else $('jgAM').textContent='인증 코드가 맞지 않습니다. 결제 후 받으신 코드를 다시 확인해 주세요.';};
+  if(v&&(v===String(UNLOCK_CODE)||(PAYMENT_LINK_URL&&jgOrderOk(v)))){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));}catch(e){}closeM();setTimeout(fn,150);}
+  else $('jgAM').textContent='주문번호 또는 인증 코드가 맞지 않습니다. 오늘 결제한 영수증의 주문번호(숫자)를 다시 확인해 주세요.';};
  $('jgOk').onclick=go;$('jgCode').onkeydown=e=>{if(e.key==='Enter')go();};}
 /* A4 한 장에 부적만 인쇄 */
 function jgPrint(k){let w=$('jgPrint');if(!w){w=document.createElement('div');w.id='jgPrint';document.body.appendChild(w);}
