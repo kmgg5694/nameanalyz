@@ -1887,8 +1887,8 @@ function jgResumeCheck(){if(JG_PAID_RETURN||jgWaiting())return;const r=jgResumeD
     c.scrollIntoView({behavior:'smooth',block:'start'});
     setTimeout(()=>jgAuth('day',()=>JISU.saveWallpaper($('jgdayPlate').querySelector('svg'),jgFile('day',true),JG.day.theme,()=>{})),600);}
    else if(tries>40)clearInterval(wait);},200);};}
-window.addEventListener('load',()=>setTimeout(jgResumeCheck,900));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!($('modal')&&$('modal').classList.contains('on')))setTimeout(jgResumeCheck,500);});
+
+
 /* ===== 페이앱 JS 결제창: 결제 완료 후 returnurl(매화역수)로 돌아오게 ===== */
 function jgReturnUrl(){const q=new URLSearchParams();q.set('jgpaid','1');
  const v=id=>$(id)?String($(id).value):'';
@@ -1948,8 +1948,9 @@ function jgBackFromPay(){if(JG_PAID_RETURN||!jgWaiting()||jgAuthed())return;
  JG_FIELDS.forEach(id=>{if($(id)&&r.f[id]!=null)$(id).value=r.f[id];});if($('iTU'))$('iTU').checked=!!r.f.iTU;
  if($('go'))$('go').click();
  let n=0;const w=setInterval(()=>{n++;if(JG.day.st&&$('jgdayCard')){clearInterval(w);if(r.S&&r.S!==JG.day.S){JG.day.S=r.S;$('jgdaySum').value=r.S;jgDraw('day');}jgPaidSheet();}else if(n>50)clearInterval(w);},200);}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(jgBackFromPay,400);});
-window.addEventListener('pageshow',()=>setTimeout(jgBackFromPay,900));
+
+/* 예전에 남은 결제 대기 기록은 지움 (저절로 뜨는 창 없음) */
+try{localStorage.removeItem('jg_waitpay');}catch(e){}
 /* --- 결과 영역 우클릭·드래그·복사 방지 --- */
 (function(){const inRes=t=>t&&t.closest&&t.closest('#simple,#mB')&&!t.closest('input,textarea');
  ['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(inRes(e.target))e.preventDefault();},true));
