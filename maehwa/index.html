@@ -394,6 +394,17 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .jgplate .jglockov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
 .jgplate .jglockov b{background:rgba(29,35,64,.9);color:#fff;padding:14px 16px;border-radius:12px;font-size:18px;line-height:1.55}
 .jgplate .jglockov .btn{font-size:18px;padding:12px 18px}
+
+.jgg-intro{background:#fff8e1;border:1px solid #e6d39a;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6;margin-bottom:10px}
+.jgg-item{border:1px solid #e2d8bd;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.jgg-item.on{border:2px solid #1e2a4a;background:#f4f7ff}
+.jgg-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.jgg-n{font-size:24px;color:#b8860b;min-width:44px}
+.jgg-t{font-weight:800;font-size:16px}
+.jgg-tag{font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px}
+.jgg-tag.rec{background:#2e7d32;color:#fff}.jgg-tag.cur{background:#1e2a4a;color:#fff}.jgg-tag.core{background:#c9a227;color:#3a2a05}
+.jgg-d{font-size:15px;line-height:1.6;margin:6px 0}
+.jgg-pick{font-size:15px;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -1840,7 +1851,7 @@ function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=J
  const id=x=>'jg'+k+x;
  return '<section class="card jgcard" id="'+id('Card')+'"'+(k==='day'?' style="display:none"':'')+'><h2>'+(k==='day'?'🐢 ':'')+C.title+'</h2><div class="jgbadge" id="'+id('Badge')+'"></div>'+(k==='day'?'<div class="jguse">📌 오늘 시험·계약·면접·여행과 복귀하는 날, 중요한 결정을 하는 날에 쓰시기 바랍니다.</div>':'')+
  '<div class="jgctl"><label>정합수<select id="'+id('Sum')+'">'+o+'</select></label>'+
- '<button type="button" class="btn sub" id="'+id('Lang')+'">한문 보기</button><button type="button" class="btn sub" id="'+id('Theme')+'">먹색으로</button></div>'+
+ '<button type="button" class="btn sub" id="'+id('Guide')+'">📖 도식 안내</button><button type="button" class="btn sub" id="'+id('Lang')+'">한문 보기</button><button type="button" class="btn sub" id="'+id('Theme')+'">먹색으로</button></div>'+
  '<div class="jgmsg" id="'+id('Msg')+'"></div><button type="button" class="btn sub jgzoombtn" id="'+id('Zoom')+'">🔍 부적 크게 보기 (위아래로 밀어서 보기)</button><div class="jgplate jg-keep" id="'+id('Plate')+'" title="누르면 크게 보입니다"></div><div class="jgmean" id="'+id('Mean')+'"></div>'+
  (k==='day'
   ?'<div class="jgbtns jgbtns2"><button type="button" class="btn" id="'+id('Wall')+'">📱 오늘의 일운 바탕화면 저장</button><button type="button" class="btn" id="'+id('Png')+'">🖼️ 그림 파일 저장</button></div>'+
@@ -1878,6 +1889,7 @@ function jgMountOne(k,light){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);if(!$k(
  const err=()=>{$k('Msg').textContent='파일을 만들지 못했습니다. 다시 시도해 주세요.';};
  $k('Png').onclick=()=>jgAuth(k,()=>JISU.savePng($k('Plate').querySelector('svg'),jgFile(k,false),err));
  $k('Wall').onclick=()=>jgAuth(k,()=>JISU.saveWallpaper($k('Plate').querySelector('svg'),jgFile(k,true),J.theme,err));
+ if($k('Guide'))$k('Guide').onclick=()=>jgGuide(k);
  $k('Zoom').onclick=()=>jgZoom(k);$k('Plate').onclick=()=>jgZoom(k);
  if($k('Prn'))$k('Prn').onclick=()=>jgAuth(k,()=>jgPrint(k));
  jgDraw(k);}
@@ -1904,6 +1916,15 @@ function jgZoom(k){if(!jgAuthed()){jgAuth(k,()=>jgZoom(k));return;}const src=$('
  try{history.pushState({jgz:1},'');}catch(e){}}
 function jgZoomClose(){const ov=$('jgZoomOv');if(ov){ov.remove();document.body.style.overflow='';}}
 window.addEventListener('popstate',()=>{if($('jgZoomOv'))jgZoomClose();});
+/* 도식 안내: 정합수 77~109 뜻을 보고 골라서 바로 바꿈 */
+function jgGuide(k){const J=JG[k],rec=JG_SUM[J.light]||93,M=JISU.DICT.sumMeanings;let h='<div class="jgg-intro">오늘 일운에 맞춘 처방은 <b>'+rec+'</b>입니다. 주의할 날 <b>88</b>(방어) · 보통 날 <b>93</b>(표준) · 좋은 날 <b>99</b>(상승)가 기본이며, 목적에 맞는 수를 골라 [이 도식으로 바꾸기]를 누르면 부적이 바로 바뀝니다.</div>';
+ for(let s=77;s<=109;s++){const m=M[s]||{title:'',desc:''};const core=/\[핵심\]/.test(m.desc);
+  h+='<div class="jgg-item'+(s===J.S?' on':'')+'"><div class="jgg-hd"><b class="jgg-n">'+s+'</b><span class="jgg-t">'+esc(m.title)+'</span>'+(s===rec?'<span class="jgg-tag rec">오늘 처방</span>':'')+(s===J.S?'<span class="jgg-tag cur">지금 선택</span>':'')+(core?'<span class="jgg-tag core">핵심</span>':'')+'</div>'+
+   '<div class="jgg-d">'+esc(m.desc.replace(/\[핵심\]\s*/,''))+'</div>'+(s===J.S?'':'<button type="button" class="btn sub jgg-pick" data-s="'+s+'">이 도식으로 바꾸기</button>')+'</div>';}
+ openM('📖 지수귀문도 도식 안내 (정합수 77~109)',h);
+ document.querySelectorAll('#mB .jgg-pick').forEach(b=>b.onclick=()=>{J.S=+b.dataset.s;$('jg'+k+'Sum').value=J.S;jgDraw(k);closeM();
+  const c=$('jg'+k+'Card');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});});
+ const on=document.querySelector('#mB .jgg-item.on');if(on)setTimeout(()=>on.scrollIntoView({block:'center'}),60);}
 /* 부적 받기 버튼을 눌러야 부적 칸이 나옴 */
 function jgShowCard(noScroll){const c=$('jgdayCard');if(!c)return;c.style.display='';
  document.querySelectorAll('.jgday').forEach(b=>{b.textContent='🐢 오늘의 부적 보기 (아래로 이동)';b.onclick=()=>c.scrollIntoView({behavior:'smooth',block:'start'});});
