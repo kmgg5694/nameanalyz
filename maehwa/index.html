@@ -352,6 +352,10 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .jgacct-t{font-size:20px;font-weight:800;color:var(--navy);line-height:1.5}
 .jgacctnum{display:block;width:100%;text-align:center;font-size:24px!important;font-weight:800;letter-spacing:2px;color:var(--navy);border:1px dashed #b9a77a;border-radius:8px;padding:6px;margin:6px 0 4px;background:#fff;-webkit-user-select:text;user-select:text}
 .jgstep2{margin:10px 0 4px;font-size:15.5px;line-height:1.55;word-break:keep-all}
+#jgResumeBar{position:fixed;left:10px;right:10px;bottom:14px;z-index:60;background:#fff8e1;border:2px solid #c9a227;border-radius:14px;padding:12px 40px 12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#jgResumeBar .jgrb-t{font-size:16px;line-height:1.5;margin-bottom:8px;word-break:keep-all}#jgResumeBar .btn{width:100%;background:#7a5a12;font-size:17px}
+#jgResumeBar .jgrb-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;cursor:pointer;padding:6px}
+@media print{#jgResumeBar{display:none!important}}
 </style>
 </head>
 <body>
@@ -1824,7 +1828,7 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
  const chat=KAKAO_CHAT_URL?'<a class="btn jgkakao" href="'+esc(KAKAO_CHAT_URL)+'" target="_blank" rel="noopener">💬 카카오톡으로 입금 확인 및 코드 받기</a>'
   :'<a class="btn jgkakao" href="sms:'+tel+'?body='+encodeURIComponent('[지수귀문도] 입금했습니다. 입금자명: ')+'">💬 문자로 입금 확인 및 코드 받기 ('+esc(PAY_TEL)+')</a>';
  openM('🐢 지수귀문도 저장 (이용료 '+esc(PAY_PRICE)+')','<div class="authf jgpay">'+
-  (PAYMENT_LINK_URL?'<p class="jgstep"><b>① 카드·간편결제</b></p><a class="btn jgcardpay" href="'+esc(PAYMENT_LINK_URL)+'" target="_blank" rel="noopener">💳 카드·간편결제 링크 바로가기</a><div class="hint">결제를 마치면 나오는 <b>영수증의 주문번호</b>(숫자 18자리)를 아래 칸에 넣으세요.</div>':'')+
+  (PAYMENT_LINK_URL?'<p class="jgstep"><b>① 카드·간편결제</b></p><a class="btn jgcardpay" id="jgCardPay" href="'+esc(PAYMENT_LINK_URL)+'" target="_blank" rel="noopener">💳 카드·간편결제 링크 바로가기</a><div class="hint">결제를 마치면 나오는 <b>영수증의 주문번호</b>(숫자 18자리)를 복사해 두세요. 매화역수 화면이 닫혔으면 매화역수를 다시 여시면 <b>[결제한 부적 이어서 받기]</b> 버튼이 나옵니다.</div>':'')+
   '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'② ':'① ')+'계좌이체 / 카카오페이 송금</b></p>'+
   '<div class="jgacct"><div class="jgacct-t">'+esc(BANK_ACCOUNT_INFO).replace(/\n/g,'<br>')+'</div>'+(acct?'<input class="jgacctnum" id="jgAcctNum" readonly value="'+acct+'"><button type="button" class="btn sub" id="jgCopyAcct">계좌번호 복사</button><div class="hint">은행 앱 받는 계좌번호 칸에 붙여넣으세요. 복사가 안 되면 위 숫자를 길게 눌러 복사하세요.</div>':'')+'</div>'+
   '<p class="jgstep2">입금하신 뒤 아래 버튼으로 <b>입금자 이름</b>을 보내 주시면, 확인 후 <b>인증 코드</b>를 보내 드립니다.</p>'+chat+
@@ -1838,14 +1842,36 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
   if(ok){done();return;}
   try{navigator.clipboard.writeText(acct).then(done,()=>{$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';});}catch(e){$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';}};
  const go=()=>{const v=$('jgCode').value.trim();
-  if(v&&(v===String(UNLOCK_CODE)||(PAYMENT_LINK_URL&&jgOrderOk(v)))){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));}catch(e){}closeM();setTimeout(fn,150);}
+  if(v&&(v===String(UNLOCK_CODE)||(PAYMENT_LINK_URL&&jgOrderOk(v)))){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');}catch(e){}closeM();setTimeout(fn,150);}
   else $('jgAM').textContent='주문번호 또는 인증 코드가 맞지 않습니다. 오늘 결제한 영수증의 주문번호(숫자)를 다시 확인해 주세요.';};
+ if($('jgCardPay'))$('jgCardPay').onclick=()=>jgSaveResume(k);
  $('jgOk').onclick=go;$('jgCode').onkeydown=e=>{if(e.key==='Enter')go();};}
 /* A4 한 장에 부적만 인쇄 */
 function jgPrint(k){let w=$('jgPrint');if(!w){w=document.createElement('div');w.id='jgPrint';document.body.appendChild(w);}
  w.innerHTML=JISU.svg(JG[k].st,jgOpt(k));document.body.classList.add('jg-printing');
  const done=()=>{document.body.classList.remove('jg-printing');window.removeEventListener('afterprint',done);};
  window.addEventListener('afterprint',done);setTimeout(()=>{window.print();document.addEventListener('pointerdown',done,{once:true});},80);}
+/* ===== 결제 후 이어서 받기: 결제 창으로 가며 매화역수 화면이 닫혀도, 다시 열면 바로 이어서 저장 ===== */
+const JG_FIELDS=['iName','iSex','iCal','iY','iM','iD','iT'];
+function jgSaveResume(k){try{const f={};JG_FIELDS.forEach(id=>{if($(id))f[id]=$(id).value;});f.iTU=$('iTU')?$('iTU').checked:false;
+ localStorage.setItem('jg_resume',JSON.stringify({t:Date.now(),d:jgDayKey(),k:k,S:JG[k].S,f:f}));}catch(e){}}
+function jgResumeData(){try{const r=JSON.parse(localStorage.getItem('jg_resume')||'null');
+ if(r&&r.d===jgDayKey()&&Date.now()-r.t<6*3600e3)return r;}catch(e){}return null;}
+function jgResumeCheck(){const r=jgResumeData();if(!r||jgAuthed()||$('jgResumeBar'))return;
+ const bar=document.createElement('div');bar.id='jgResumeBar';
+ bar.innerHTML='<div class="jgrb-t">🐢 결제하신 <b>'+esc(r.f.iName||'')+'</b>님의 지수귀문도 부적이 있습니다.</div><button type="button" class="btn" id="jgResumeGo">결제한 부적 이어서 받기</button><button type="button" class="jgrb-x" id="jgResumeX" aria-label="닫기">✕</button>';
+ document.body.appendChild(bar);
+ $('jgResumeX').onclick=()=>{bar.remove();};
+ $('jgResumeGo').onclick=()=>{bar.remove();
+  JG_FIELDS.forEach(id=>{if($(id)&&r.f[id]!=null)$(id).value=r.f[id];});if($('iTU'))$('iTU').checked=!!r.f.iTU;
+  if($('go'))$('go').click();
+  let tries=0;const wait=setInterval(()=>{tries++;const c=$('jgdayCard');
+   if(c&&JG.day.st){clearInterval(wait);if(r.S&&r.S!==JG.day.S){JG.day.S=r.S;$('jgdaySum').value=r.S;jgDraw('day');}
+    c.scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(()=>jgAuth('day',()=>JISU.saveWallpaper($('jgdayPlate').querySelector('svg'),jgFile('day',true),JG.day.theme,()=>{})),600);}
+   else if(tries>40)clearInterval(wait);},200);};}
+window.addEventListener('load',()=>setTimeout(jgResumeCheck,900));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!($('modal')&&$('modal').classList.contains('on')))setTimeout(jgResumeCheck,500);});
 /* --- 결과 영역 우클릭·드래그·복사 방지 --- */
 (function(){const inRes=t=>t&&t.closest&&t.closest('#simple,#mB')&&!t.closest('input,textarea');
  ['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(inRes(e.target))e.preventDefault();},true));
