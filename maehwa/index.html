@@ -697,12 +697,15 @@ function svg(st,opt){
   });
   // 육각형 안 정합수
   GEO.centers.forEach(function(c,i){var cx=X(c[0]),cy=Y(c[1]);
-    if(i===4)o+='<text x="'+f1(cx)+'" y="'+f1(cy-8)+'" font-size="30" text-anchor="middle" fill="'+th.sum+'" font-weight="800" font-family=\''+SANS+'\'>'+st.S+'</text>';
-    else o+='<text x="'+f1(cx)+'" y="'+f1(cy+15)+'" font-size="42" text-anchor="middle" fill="'+th.sum+'" font-weight="800" font-family=\''+SANS+'\' opacity=".85">'+st.S+'</text>';
+    o+='<text x="'+f1(cx)+'" y="'+f1(cy+15)+'" font-size="42" text-anchor="middle" fill="'+th.sum+'" font-weight="800" font-family=\''+SANS+'\' opacity=".85">'+st.S+'</text>';
   });
-  // 중앙 성명: 정합수 아래에 가로 한 줄
-  var c4=GEO.centers[4],ncx=X(c4[0]),ncy=Y(c4[1]),n=Array.from(st.name).length,fs=n>=4?24:30;
-  o+='<text x="'+f1(ncx)+'" y="'+f1(ncy+34)+'" font-size="'+fs+'" text-anchor="middle" fill="#1d3f7a" font-weight="800" letter-spacing="2">'+esc(st.name)+'</text>';
+  // 중앙 성명: 정합수는 육각형 정중앙, 이름은 삼각형(첫 글자는 정합수 아래, 둘째·셋째 글자는 6시 꼭짓점 좌우)
+  var c4=GEO.centers[4],ncx=X(c4[0]),ncy=Y(c4[1]),ch=Array.from(st.name),pos;
+  if(ch.length===2)pos=[[-20,60],[20,60]];
+  else if(ch.length===3)pos=[[0,60],[-56,103],[56,103]];
+  else pos=[[-20,60],[20,60],[-56,103],[56,103]];
+  ch.forEach(function(t,i){var p=pos[i];if(!p)return;
+    o+='<text x="'+f1(ncx+p[0])+'" y="'+f1(ncy+p[1])+'" font-size="'+(ch.length>=4?28:31)+'" text-anchor="middle" fill="#1d3f7a" font-weight="800">'+esc(t)+'</text>';});
   // 꼭짓점 숫자 칸
   var center={};GEO.hexes[4].forEach(function(v){center[v]=1;});
   st.board.forEach(function(num,v){
