@@ -1733,7 +1733,7 @@ function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear
  const title='오늘의 일진 — 양력 '+q.y+'.'+q.m+'.'+q.d+' (음력 '+D.lun.m+'.'+D.lun.d+') '+gzK(D.dI)+'일';
  const body='<section class="card"><h2>오늘 총평</h2><div class="sbig">'+lt(s)+LT_WORD[lightOf(s)]+'</div><div class="stxt">'+esc(GRADE_INFO[D.grade].d.replace(/칸별 길흉을 보고 /,'시간대별 신호등을 보고 '))+adjNote(D.grade,s,'이날')+'</div><div class="eb"><div class="et">이날 '+gzK(D.dI)+'과 나의 궁합</div>'+rel.html+'</div></section>'
   +'<section class="card"><h2>오늘 시간별 운세 (두 시간마다)</h2><div class="mgrid">'+D.cells.map((c,i)=>{const b=(i+2)%12;const sc=cellScore(D,i);const now=b===cb;return '<div class="hbtn"'+(now?' style="border-color:var(--navy);border-width:3px;background:#fff8e1"':'')+'>'+(now?'<b style="display:block;font-size:12px;color:var(--navy)">지금</b>':'')+bTime(b).replace('~','<br>~')+lt(sc)+'<b style="display:block;font-size:14px">'+LT_WORD[lightOf(sc)]+'</b><small>'+toHangul(ZHI[b])+'시</small></div>';}).join('')+'</div><div class="hint">🟢좋음 시간에 중요한 일을, 🔴조심 시간에는 몸가짐을 조심하세요.</div></section>';
- let h='<div class="enav"><div class="ettl">'+esc(title)+'</div></div>'+body.replace('</section>',jgDayBtn(s)+'</section>')+jgHTML('day')+jgHTML('month')+lockHTML();
+ let h='<div class="enav"><div class="ettl">'+esc(title)+'</div></div>'+body.replace('</section>',jgDayBtn(s)+'</section>')+jgHTML('day')+lockHTML();
  mhShareTxt(title,body,'오늘 운');
  h+='<section class="card cta">더 자세한 풀이와 상담은<br><a href="tel:01056947817">📞 풍백테크 010-5694-7817</a></section>';
  if(typeof ttsStop==='function'&&TTS_ON)ttsStop();if(typeof plRender==='function')plRender();$('simple').innerHTML=h;applyLang($('simple'));
@@ -1741,7 +1741,7 @@ function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear
 /* ================= 지수귀문도 연동 (맛보기 화면) =================
  ※ 년운·월운 상세 풀이는 지금처럼 잠금 유지.
    ① 오늘의 일운 맞춤 지수귀문도(디지털 부적): 오늘 일운 길흉 → 흉 88 · 평 93 · 길 99
-   ② 이달의 지수귀문도 처방: 이번 달 길흉 '한 줄 진단'만 → 흉월 88 · 평월 93 · 길월 99
+   (월운·년운 처방 도판은 전문가·정회원 전용 — 일반용 화면에는 내지 않음)
    미리보기는 무료, 그림 파일·배경화면 저장과 A4 인쇄는 결제 후 인증 코드로 잠금 해제.
  ※ 결제 링크·계좌·카카오톡·인증 코드는 파일 맨 위 '관리자 설정'에서 바꿉니다. */
 const JG_SUM={R:88,G:99,Y:93};
@@ -1803,7 +1803,6 @@ function jgMountOne(k,light){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);if(!$k(
  jgDraw(k);}
 function jgMount(dayScore){
  jgMountOne('day',lightOf(dayScore));
- jgMountOne('month',jgMonthLight(ST.P));
  $('simple').querySelectorAll('.jgday').forEach(b=>b.onclick=()=>{const c=$('jgdayCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});});}
 /* ================= 결제 안내 + 인증 코드 잠금 해제 =================
  설정값(PAYMENT_LINK_URL·BANK_ACCOUNT_INFO·KAKAO_CHAT_URL·UNLOCK_CODE)은 이 파일 맨 위 '관리자 설정'에 있습니다.
@@ -1816,7 +1815,7 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
  const tel=String(PAY_TEL||'').replace(/[^0-9]/g,'');
  const chat=KAKAO_CHAT_URL?'<a class="btn jgkakao" href="'+esc(KAKAO_CHAT_URL)+'" target="_blank" rel="noopener">💬 카카오톡으로 입금 확인 및 코드 받기</a>'
   :'<a class="btn jgkakao" href="sms:'+tel+'?body='+encodeURIComponent('[지수귀문도] 입금했습니다. 입금자명: ')+'">💬 문자로 입금 확인 및 코드 받기 ('+esc(PAY_TEL)+')</a>';
- openM('🐢 지수귀문도 저장·인쇄 (이용료 '+esc(PAY_PRICE)+')','<div class="authf jgpay">'+
+ openM('🐢 지수귀문도 저장 (이용료 '+esc(PAY_PRICE)+')','<div class="authf jgpay">'+
   (PAYMENT_LINK_URL?'<p class="jgstep"><b>① 카드·간편결제</b></p><a class="btn jgcardpay" href="'+esc(PAYMENT_LINK_URL)+'" target="_blank" rel="noopener">💳 카드·간편결제 링크 바로가기</a><div class="hint">결제를 마치면 결제 완료 안내에서 인증 코드를 확인하세요.</div>':'')+
   '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'② ':'① ')+'계좌이체 / 카카오페이 송금</b></p>'+
   '<div class="jgacct"><div class="jgacct-t">'+esc(BANK_ACCOUNT_INFO).replace(/\n/g,'<br>')+'</div><button type="button" class="btn sub" id="jgCopyAcct">계좌 정보 복사</button></div>'+chat+
