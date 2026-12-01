@@ -600,7 +600,7 @@ function p2(n){return String(n).padStart(2,'0');}
 var RX={
   hangul:{B:function(y,m,d,n){return '급급여율령 칙령위 '+y+'년 '+p2(m)+'월 '+p2(d)+'일생 '+n;},R:function(r){return '· '+r.y+'년 '+p2(r.m)+'월 '+p2(r.d)+'일 일운 처방 ·';}},
   hanja:{B:function(y,m,d,n){return '急急如律令勅令爲 '+y+'年 '+p2(m)+'月 '+p2(d)+'日生 '+n;},R:function(r){return '· '+r.y+'年 '+p2(r.m)+'月 '+p2(r.d)+'日 日運 ·';}},
-  plain:{B:function(y,m,d,n){return '바라는 바 어서 이루어지이다 · '+y+'년 '+m+'월 '+d+'일에 태어난 '+n+'님';},R:function(r){return '· '+r.y+'년 '+r.m+'월 '+r.d+'일 오늘의 일운 맞춤 수리 도판 ·';}}
+  plain:{B:function(y,m,d,n){return '바라는 바 어서 이루어지이다 · '+y+'년 '+m+'월 '+d+'일에 태어난 '+n+'님';},R:function(r){return '· '+r.y+'년 '+r.m+'월 '+r.d+'일 하루를 지키는 일운 부적 ·';}}
 };
 var TEXTS={
   hangul:{L:'복 염상전천계복궁 운수대통 복',R:'복 윤하달지중복전 만사형통 복',
@@ -1742,21 +1742,21 @@ function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear
  $('simple').querySelectorAll('.lockgo').forEach(b=>b.onclick=()=>mhOpen('join'));jgMount(s);}
 /* ================= 지수귀문도 연동 (맛보기 화면) =================
  ※ 년운·월운 상세 풀이는 지금처럼 잠금 유지.
-   ① 오늘의 일운 맞춤 지수귀문도(맞춤 수리 도판): 오늘 일운 길흉 → 흉 88 · 평 93 · 길 99
-   (월운·년운 처방 도판은 전문가·정회원 전용 — 일반용 화면에는 내지 않음)
+   ① 오늘의 일운 맞춤 지수귀문도(맞춤 부적): 오늘 일운 길흉 → 흉 88 · 평 93 · 길 99
+   (월운·년운 처방 부적은 전문가·정회원 전용 — 일반용 화면에는 내지 않음)
    미리보기는 무료, 그림 파일·배경화면 저장과 A4 인쇄는 결제 후 인증 코드로 잠금 해제.
  ※ 결제 링크·계좌·카카오톡·인증 코드는 파일 맨 위 '관리자 설정'에서 바꿉니다. */
 const JG_SUM={R:88,G:99,Y:93};
 const JG_CFG={
- day:{title:'오늘의 일운 맞춤 지수귀문도 받기',word:{R:'주의일',G:'상승일',Y:'평운'},head:'오늘 일운 처방',
-  badge:{R:'오늘 일운에 주의가 필요한 기운이 보입니다. 액운을 막고 기운을 단단히 지키는 [정합 88 일운 방어 도판]을 권장합니다.',
-         G:'오늘 일운에 좋은 상승운이 들어왔습니다. 복록과 성취 기운을 극대화하는 [정합 99 일운 상승 도판]을 권장합니다.',
-         Y:'오늘 일운은 기운이 고른 평운입니다. 오행 균형을 맞추는 [정합 93 일운 표준 도판]을 권장합니다. 중요한 시험·계약·성취를 앞두셨다면 정합수를 100 등으로 바꾸실 수 있습니다.'},
-  hint:'스마트폰 잠금화면·바탕화면에 깔아 오늘의 일운 맞춤 수리 도판으로 간직하세요.'},
+ day:{title:'오늘의 일운 맞춤 지수귀문도 부적 받기',word:{R:'주의일',G:'상승일',Y:'평운'},head:'오늘 일운 처방',
+  badge:{R:'오늘 일운에 주의가 필요한 기운이 보입니다. 액운을 막고 기운을 단단히 지키는 [정합 88 일운 방어 부적]을 권장합니다.',
+         G:'오늘 일운에 좋은 상승운이 들어왔습니다. 복록과 성취 기운을 극대화하는 [정합 99 일운 상승 부적]을 권장합니다.',
+         Y:'오늘 일운은 기운이 고른 평운입니다. 오행 균형을 맞추는 [정합 93 일운 표준 부적]을 권장합니다. 중요한 시험·계약·성취를 앞두셨다면 정합수를 100 등으로 바꾸실 수 있습니다.'},
+  hint:'스마트폰 잠금화면·바탕화면에 깔아 오늘의 일운 맞춤 부적으로 간직하세요.'},
  month:{title:'이달의 지수귀문도 처방',word:{R:'방어월',G:'길월',Y:'평월'},head:'이달 한 줄 진단',
-  badge:{R:'이번 달은 기운을 단단히 지켜야 하는 방어월입니다. 액운을 막고 기운을 받쳐주는 [정합 88 도판]을 권장합니다. (상세 월운 풀이는 정회원 전용)',
-         G:'이번 달은 상승운이 크게 열리는 길월입니다. 들어온 복록과 성취를 극대화하는 [정합 99 도판]을 권장합니다. (상세 월운 풀이는 정회원 전용)',
-         Y:'이번 달은 기운이 고른 평월입니다. 오행의 균형을 맞추는 [정합 93 도판]을 권장합니다. (상세 월운 풀이는 정회원 전용)'},
+  badge:{R:'이번 달은 기운을 단단히 지켜야 하는 방어월입니다. 액운을 막고 기운을 받쳐주는 [정합 88 부적]을 권장합니다. (상세 월운 풀이는 정회원 전용)',
+         G:'이번 달은 상승운이 크게 열리는 길월입니다. 들어온 복록과 성취를 극대화하는 [정합 99 부적]을 권장합니다. (상세 월운 풀이는 정회원 전용)',
+         Y:'이번 달은 기운이 고른 평월입니다. 오행의 균형을 맞추는 [정합 93 부적]을 권장합니다. (상세 월운 풀이는 정회원 전용)'},
   hint:''}
 };
 const JG={day:{S:null,key:'',who:'',theme:'gold',mode:'hangul',st:null,light:'Y'},month:{S:null,key:'',who:'',theme:'gold',mode:'hangul',st:null,light:'Y'}};
@@ -1768,7 +1768,7 @@ function jgBirth(){return {name:$('iName').value.trim(),year:+$('iY').value,mont
 function jgToday(){const n=new Date();return {y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};}
 /* 오늘 총평 칸의 연결 버튼 */
 function jgDayBtn(s){const S=JG_SUM[lightOf(s)];
- return '<button type="button" class="btn jgday">🐢 오늘의 일운 맞춤 지수귀문도 받기 (정합 '+S+') ↓</button>';}
+ return '<button type="button" class="btn jgday">🐢 오늘의 일운 맞춤 지수귀문도 부적 받기 (정합 '+S+') ↓</button>';}
 function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=JISU.DICT.sumMeanings[s];o+='<option value="'+s+'">'+s+(m?' · '+esc(m.title):'')+'</option>';}
  const id=x=>'jg'+k+x;
  return '<section class="card jgcard" id="'+id('Card')+'"><h2>'+(k==='day'?'🐢 ':'')+C.title+'</h2><div class="jgbadge" id="'+id('Badge')+'"></div>'+(k==='day'?'<div class="jguse">📌 오늘 시험·계약·면접·여행과 복귀하는 날, 중요한 결정을 하는 날에 쓰시기 바랍니다.</div>':'')+
@@ -1779,7 +1779,7 @@ function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=J
   ?'<div class="jgbtns jgbtns2"><button type="button" class="btn" id="'+id('Wall')+'">📱 오늘의 일운 바탕화면 저장</button><button type="button" class="btn" id="'+id('Png')+'">🖼️ 그림 파일 저장</button></div>'+
    '<div class="hint">스마트폰 바탕화면에 설정하거나 그림 파일로 저장해 오늘 하루 기운을 다지세요. (이용료 '+esc(PAY_PRICE)+')</div></section>'
   :'<div class="jgbtns"><button type="button" class="btn jgwallbtn" id="'+id('Wall')+'">🔒 스마트폰 배경화면 저장</button><button type="button" class="btn" id="'+id('Prn')+'">🔒 A4 인쇄하기</button><button type="button" class="btn sub" id="'+id('Png')+'">🔒 그림 파일 저장</button></div>'+
-   '<div class="hint">'+(C.hint?C.hint+'<br>':'')+'도판 미리보기는 무료입니다. 배경화면·그림 파일 저장과 A4 인쇄는 결제 후 인증 코드로 열립니다. (이용료 '+esc(PAY_PRICE)+')</div></section>');}
+   '<div class="hint">'+(C.hint?C.hint+'<br>':'')+'부적 미리보기는 무료입니다. 배경화면·그림 파일 저장과 A4 인쇄는 결제 후 인증 코드로 열립니다. (이용료 '+esc(PAY_PRICE)+')</div></section>');}
 function jgOpt(k){const J=JG[k];return {theme:J.theme,textMode:J.mode,rxDate:k==='day'?jgToday():null};}
 function jgDraw(k){const J=JG[k],$k=x=>$('jg'+k+x);const B=jgBirth();const key=[B.name,B.year,B.month,B.day,J.S].join('|');
  if(key!==J.key){J.key=key;const r=JISU.make(Object.assign({S:J.S},B));
@@ -1812,7 +1812,7 @@ function jgMount(dayScore){
 function jgDayKey(){const t=jgToday();return t.y+'-'+t.m+'-'+t.d;}
 function jgAuthed(){try{const r=JSON.parse(localStorage.getItem('jg_unlock')||'null');
  return !!r&&r.d===jgDayKey()&&r.c===mhHash('jisu|'+UNLOCK_CODE);}catch(e){return false;}}
-function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름과 생년월일을 넣어 도판을 만들어 주세요.';return;}
+function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름과 생년월일을 넣어 부적을 만들어 주세요.';return;}
  if(jgAuthed()){fn();return;}
  const tel=String(PAY_TEL||'').replace(/[^0-9]/g,'');
  const am=String(BANK_ACCOUNT_INFO).match(/\d[\d-]{6,}\d/);const acct=am?am[0].replace(/-/g,''):'';
@@ -1836,7 +1836,7 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
   if(v&&v===String(UNLOCK_CODE)){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));}catch(e){}closeM();setTimeout(fn,150);}
   else $('jgAM').textContent='인증 코드가 맞지 않습니다. 결제 후 받으신 코드를 다시 확인해 주세요.';};
  $('jgOk').onclick=go;$('jgCode').onkeydown=e=>{if(e.key==='Enter')go();};}
-/* A4 한 장에 도판만 인쇄 */
+/* A4 한 장에 부적만 인쇄 */
 function jgPrint(k){let w=$('jgPrint');if(!w){w=document.createElement('div');w.id='jgPrint';document.body.appendChild(w);}
  w.innerHTML=JISU.svg(JG[k].st,jgOpt(k));document.body.classList.add('jg-printing');
  const done=()=>{document.body.classList.remove('jg-printing');window.removeEventListener('afterprint',done);};
