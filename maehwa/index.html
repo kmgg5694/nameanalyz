@@ -1934,7 +1934,10 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
  const go=()=>{const v=$('jgCode').value.trim();
   if(v&&(v===String(UNLOCK_CODE)||(PAYMENT_LINK_URL&&jgOrderOk(v)))){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');}catch(e){}closeM();jgLockAll();setTimeout(fn,150);}
   else $('jgAM').textContent='주문번호 또는 인증 코드가 맞지 않습니다. 오늘 결제한 영수증의 주문번호(숫자)를 다시 확인해 주세요.';};
- if($('jgCardPay'))$('jgCardPay').onclick=e=>{e.preventDefault();jgSaveResume(k);try{localStorage.setItem('jg_waitpay',String(Date.now()));}catch(x){}
+ if($('jgCardPay'))$('jgCardPay').onclick=e=>{e.preventDefault();
+  if(JISU.isInApp()&&jgOpenExternal(jgReturnUrl().replace('jgpaid=1','jgpay=1'))){closeM();
+   if($('jgdayMsg'))$('jgdayMsg').innerHTML='<b style="color:#1b64da;font-size:17px">🌐 결제는 크롬에서 진행됩니다. 크롬에 열린 매화역수에서 결제해 주세요.</b>';return;}
+  jgSaveResume(k);try{localStorage.setItem('jg_waitpay',String(Date.now()));}catch(x){}
   closeM();if(!jgPayAppCall())location.href=PAYMENT_LINK_URL;};
  $('jgOk').onclick=go;$('jgCode').onkeydown=e=>{if(e.key==='Enter')go();};}
 /* A4 한 장에 부적만 인쇄 */
@@ -2001,6 +2004,26 @@ function jgReturnFromPay(){if(!JG_PAID_RETURN)return;
    setTimeout(()=>{try{jgSaveWallNow();$('jgdayMsg').innerHTML='<b style="color:#2e7d32;font-size:17px">✅ 결제가 완료되어 바탕화면 그림을 저장했습니다. 사진(갤러리) → 다운로드 앨범에서 바탕화면으로 설정하세요. 저장이 안 됐으면 아래 [📱 오늘의 일운 바탕화면 저장]을 누르세요.</b>';}catch(e){}},900);}
   else if(tries>50)clearInterval(wait);},200);}
 window.addEventListener('load',()=>setTimeout(jgReturnFromPay,700));
+/* 카카오톡 등 앱 안 화면 → 크롬으로 옮겨 열기 (결제 후 매화역수로 돌아오도록) */
+function jgOpenExternal(url){const ua=navigator.userAgent||'';
+ if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return true;}
+ if(/Android/i.test(ua)){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return true;}
+ return false;}
+/* 크롬으로 옮겨 온 화면: 입력값 복원 → 운세 보기 → 부적 칸 → 결제 창 자동으로 띄움 (잠금 해제는 하지 않음) */
+function jgArriveForPay(){if(!/[?&]jgpay=1(&|$)/.test(location.search))return;
+ const q=new URLSearchParams(location.search);try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
+ const map={n:'iName',g:'iSex',c:'iCal',y:'iY',m:'iM',d:'iD',t:'iT'};
+ Object.keys(map).forEach(k=>{const v=q.get(k);if(v!==null&&v!==''&&$(map[k]))$(map[k]).value=v;});
+ if($('iTU')&&q.get('u')!==null)$('iTU').checked=q.get('u')==='1';
+ if(!q.get('n')||!$('go'))return;const S=+(q.get('s')||0);$('go').click();
+ let tries=0;const wait=setInterval(()=>{tries++;const c=$('jgdayCard');
+  if(c&&JG.day.st){clearInterval(wait);jgShowCard(true);if(S&&S!==JG.day.S){JG.day.S=S;$('jgdaySum').value=S;jgDraw('day');}
+   c.scrollIntoView({behavior:'smooth',block:'start'});
+   if(jgAuthed())return;
+   $('jgdayMsg').innerHTML='<b style="color:#1b64da;font-size:17px">🌐 크롬으로 옮겨 왔습니다. 결제 창에서 [💳 카드·간편결제]를 누르세요.</b>';
+   setTimeout(()=>jgAuth('day',()=>{}),500);}
+  else if(tries>50)clearInterval(wait);},200);}
+window.addEventListener('load',()=>setTimeout(jgArriveForPay,700));
 /* ===== 결제창에서 돌아오는 순간: 바로 '바탕화면 저장' 화면 ===== */
 function jgWaiting(){try{const t=+localStorage.getItem('jg_waitpay');return t&&Date.now()-t<3600e3;}catch(e){return false;}}
 function jgUnlockToday(){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');localStorage.removeItem('jg_waitpay');}catch(e){}jgLockAll();}
