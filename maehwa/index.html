@@ -365,6 +365,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 #jgResumeBar .jgrb-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;cursor:pointer;padding:6px}
 @media print{#jgResumeBar{display:none!important}}
 @keyframes jgp{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.7)}50%{box-shadow:0 0 0 10px rgba(201,162,39,0)}}.jgpulse{animation:jgp 1.4s infinite}
+.jgpastebtn{display:block;width:100%;font-size:19px!important;padding:16px 10px!important;background:#2e7d32!important;margin:6px 0 4px}
 </style>
 </head>
 <body>
@@ -1853,7 +1854,7 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
  const go=()=>{const v=$('jgCode').value.trim();
   if(v&&(v===String(UNLOCK_CODE)||(PAYMENT_LINK_URL&&jgOrderOk(v)))){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');}catch(e){}closeM();setTimeout(fn,150);}
   else $('jgAM').textContent='주문번호 또는 인증 코드가 맞지 않습니다. 오늘 결제한 영수증의 주문번호(숫자)를 다시 확인해 주세요.';};
- if($('jgCardPay'))$('jgCardPay').onclick=()=>jgSaveResume(k);
+ if($('jgCardPay'))$('jgCardPay').onclick=()=>{jgSaveResume(k);try{localStorage.setItem('jg_waitpay',String(Date.now()));}catch(e){}};
  $('jgOk').onclick=go;$('jgCode').onkeydown=e=>{if(e.key==='Enter')go();};}
 /* A4 한 장에 부적만 인쇄 */
 function jgPrint(k){let w=$('jgPrint');if(!w){w=document.createElement('div');w.id='jgPrint';document.body.appendChild(w);}
@@ -1866,7 +1867,7 @@ function jgSaveResume(k){try{const f={};JG_FIELDS.forEach(id=>{if($(id))f[id]=$(
  localStorage.setItem('jg_resume',JSON.stringify({t:Date.now(),d:jgDayKey(),k:k,S:JG[k].S,f:f}));}catch(e){}}
 function jgResumeData(){try{const r=JSON.parse(localStorage.getItem('jg_resume')||'null');
  if(r&&r.d===jgDayKey()&&Date.now()-r.t<6*3600e3)return r;}catch(e){}return null;}
-function jgResumeCheck(){if(/[?&]jgpaid=1/.test(location.search))return;const r=jgResumeData();if(!r||jgAuthed()||$('jgResumeBar'))return;
+function jgResumeCheck(){if(/[?&]jgpaid=1/.test(location.search)||jgWaiting())return;const r=jgResumeData();if(!r||jgAuthed()||$('jgResumeBar'))return;
  const bar=document.createElement('div');bar.id='jgResumeBar';
  bar.innerHTML='<div class="jgrb-t">🐢 결제하신 <b>'+esc(r.f.iName||'')+'</b>님의 지수귀문도 부적이 있습니다.</div><button type="button" class="btn" id="jgResumeGo">결제한 부적 이어서 받기</button><button type="button" class="jgrb-x" id="jgResumeX" aria-label="닫기">✕</button>';
  document.body.appendChild(bar);
@@ -1904,6 +1905,31 @@ function jgReturnFromPay(){if(!/[?&]jgpaid=1/.test(location.search))return;
    $('jgdayWall').classList.add('jgpulse');c.scrollIntoView({behavior:'smooth',block:'start'});}
   else if(tries>50)clearInterval(wait);},200);}
 window.addEventListener('load',()=>setTimeout(jgReturnFromPay,700));
+/* ===== 결제창에서 돌아오는 순간: 바로 '바탕화면 저장' 화면 ===== */
+function jgWaiting(){try{const t=+localStorage.getItem('jg_waitpay');return t&&Date.now()-t<3600e3;}catch(e){return false;}}
+function jgUnlockToday(){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');localStorage.removeItem('jg_waitpay');}catch(e){}}
+function jgSaveWallNow(){JISU.saveWallpaper($('jgdayPlate').querySelector('svg'),jgFile('day',true),JG.day.theme,()=>{});}
+function jgPaidSheet(){
+ if(!JG.day.st||jgAuthed()||!jgWaiting())return;
+ const c=$('jgdayCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});
+ openM('🐢 결제하셨나요? 바로 바탕화면에 까세요','<div class="authf jgpay">'+
+  '<p class="jgstep" style="font-size:17px">결제 영수증의 <b>주문번호</b>를 복사하셨으면 아래 큰 버튼 하나만 누르세요.</p>'+
+  '<button type="button" class="btn jgpastebtn" id="jgPasteGo">📋 주문번호 붙여넣고 바탕화면 저장</button>'+
+  '<p class="jgstep">또는 주문번호를 직접 넣으세요</p><input id="jgCode2" inputmode="numeric" autocomplete="off" placeholder="주문번호 (숫자 18자리) 또는 인증 코드">'+
+  '<div class="am" id="jgAM2"></div><button type="button" class="btn" id="jgOk2">📱 바탕화면 저장</button>'+
+  '<div class="hint" style="margin-top:8px">주문번호는 결제 영수증 맨 위에 있습니다. 아직 결제 전이면 창을 닫고 결제를 먼저 해 주세요.</div></div>');
+ const ok=v=>{v=String(v||'').trim();return v&&(v===String(UNLOCK_CODE)||jgOrderOk(v));};
+ const done=()=>{jgUnlockToday();closeM();setTimeout(()=>{jgSaveWallNow();$('jgdayMsg').innerHTML='<b style="color:#2e7d32;font-size:17px">✅ 바탕화면 그림을 저장했습니다. 사진(갤러리) → 다운로드 앨범에서 바탕화면으로 설정하세요.</b>';},150);};
+ $('jgPasteGo').onclick=()=>{try{navigator.clipboard.readText().then(v=>{if(ok(v))done();else{$('jgCode2').value=v||'';$('jgAM2').textContent='복사된 내용이 주문번호가 아닙니다. 영수증의 주문번호를 길게 눌러 복사해 오세요.';}},()=>{$('jgAM2').textContent='붙여넣기가 막혀 있습니다. 아래 칸을 길게 눌러 [붙여넣기] 하세요.';$('jgCode2').focus();});}catch(e){$('jgAM2').textContent='아래 칸을 길게 눌러 [붙여넣기] 하세요.';$('jgCode2').focus();}};
+ $('jgOk2').onclick=()=>{if(ok($('jgCode2').value))done();else $('jgAM2').textContent='주문번호가 맞지 않습니다. 오늘 결제한 영수증의 주문번호(숫자 18자리)를 넣어 주세요.';};}
+function jgBackFromPay(){if(!jgWaiting()||jgAuthed())return;
+ if(JG.day.st&&$('jgdayCard')){jgPaidSheet();return;}
+ const r=jgResumeData();if(!r)return;const bar=$('jgResumeBar');if(bar)bar.remove();
+ JG_FIELDS.forEach(id=>{if($(id)&&r.f[id]!=null)$(id).value=r.f[id];});if($('iTU'))$('iTU').checked=!!r.f.iTU;
+ if($('go'))$('go').click();
+ let n=0;const w=setInterval(()=>{n++;if(JG.day.st&&$('jgdayCard')){clearInterval(w);if(r.S&&r.S!==JG.day.S){JG.day.S=r.S;$('jgdaySum').value=r.S;jgDraw('day');}jgPaidSheet();}else if(n>50)clearInterval(w);},200);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(jgBackFromPay,400);});
+window.addEventListener('pageshow',()=>setTimeout(jgBackFromPay,900));
 /* --- 결과 영역 우클릭·드래그·복사 방지 --- */
 (function(){const inRes=t=>t&&t.closest&&t.closest('#simple,#mB')&&!t.closest('input,textarea');
  ['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(inRes(e.target))e.preventDefault();},true));
