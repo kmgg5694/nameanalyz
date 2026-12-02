@@ -1959,8 +1959,16 @@ function jgOrderOk(v){v=String(v).replace(/\D/g,'');if(!/^\d{16,20}$/.test(v))re
  const n=new Date(),y=new Date(n.getTime()-864e5),hh=+v.slice(6,8),mm=+v.slice(8,10);
  return (v.slice(0,6)===f(n)||v.slice(0,6)===f(y))&&hh<24&&mm<60;}
 function jgDayKey(){const t=jgToday();return t.y+'-'+t.m+'-'+t.d;}
+/* 결제 1건 = 그날 그 사람 1명 (이름·생년월일 기준). 사장님 열쇠(관리자)는 그날 전체 */
+function jgPersonKey(){const B=jgBirth();return mhHash('p|'+B.name+'|'+B.year+'|'+B.month+'|'+B.day);}
+function jgSetUnlock(all){try{let r=JSON.parse(localStorage.getItem('jg_unlock')||'null');
+ if(!r||r.d!==jgDayKey()||r.c!==mhHash('jisu|'+UNLOCK_CODE)||!Array.isArray(r.p))r={d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE),p:[],all:false};
+ if(all)r.all=true;else{const k=jgPersonKey();if(r.p.indexOf(k)<0)r.p.push(k);}
+ localStorage.setItem('jg_unlock',JSON.stringify(r));localStorage.removeItem('jg_resume');}catch(e){}}
 function jgAuthed(){try{const r=JSON.parse(localStorage.getItem('jg_unlock')||'null');
- return !!r&&r.d===jgDayKey()&&r.c===mhHash('jisu|'+UNLOCK_CODE);}catch(e){return false;}}
+ if(!r||r.d!==jgDayKey()||r.c!==mhHash('jisu|'+UNLOCK_CODE))return false;
+ if(!Array.isArray(r.p))return true; /* 예전 방식으로 오늘 이미 열린 기기: 오늘 밤까지만 */
+ return !!r.all||r.p.indexOf(jgPersonKey())>=0;}catch(e){return false;}}
 function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름과 생년월일을 넣어 부적을 만들어 주세요.';return;}
  if(jgAuthed()){fn();return;}
  const tel=String(PAY_TEL||'').replace(/[^0-9]/g,'');
@@ -1981,13 +1989,13 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
   const done=()=>{$('jgCopyAcct').textContent='✅ 복사했습니다 ('+acct+')';};
   if(ok){done();return;}
   try{navigator.clipboard.writeText(acct).then(done,()=>{$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';});}catch(e){$('jgAM').textContent='복사가 안 되면 위 숫자를 길게 눌러 복사해 주세요.';}};
- const ok=()=>{try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');}catch(e){}closeM();jgLockAll();setTimeout(fn,150);};
+ const ok=(all)=>{jgSetUnlock(!!all);closeM();jgLockAll();setTimeout(fn,150);};
  const go=()=>{const v=$('jgCode').value.trim();
   if(JG_VERIFY){if(!v)return;$('jgAM').textContent='확인 중입니다…';
-   jgVerify('code='+encodeURIComponent(v.replace(/\s/g,'')),(res,d)=>{if(res)ok();
+   jgVerify('code='+encodeURIComponent(v.replace(/\s/g,'')),(res,d)=>{if(res)ok(d&&d.admin);
     else if(res===null)$('jgAM').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';
     else $('jgAM').textContent=d&&d.reason==='used'?'이 주문번호는 이미 여러 번 사용되었습니다. 문의: 010-5694-7817':'결제가 확인되지 않습니다. 영수증의 주문번호(숫자)를 다시 확인해 주세요. 결제 직후라면 1분 뒤 다시 눌러 주세요.';});return;}
-  if(v&&(v===String(UNLOCK_CODE)||(PAYMENT_LINK_URL&&jgOrderOk(v)))){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');}catch(e){}closeM();jgLockAll();setTimeout(fn,150);}
+  if(v&&(v===String(UNLOCK_CODE)||(PAYMENT_LINK_URL&&jgOrderOk(v)))){ok(v===String(UNLOCK_CODE));}
   else $('jgAM').textContent='주문번호 또는 인증 코드가 맞지 않습니다. 오늘 결제한 영수증의 주문번호(숫자)를 다시 확인해 주세요.';};
  if($('jgCardPay'))$('jgCardPay').onclick=e=>{e.preventDefault();
   if(JISU.isInApp()&&jgOpenExternal(jgReturnUrl().replace('jgpaid=1','jgpay=1'))){closeM();
@@ -2055,8 +2063,9 @@ function jgReturnFromPay(){if(!JG_PAID_RETURN)return;
  if(q.get('u')!==null)f.iTU=q.get('u')==='1';
  const S=+(q.get('s')||(saved&&saved.S)||0);
  const tok=q.get('k')||(()=>{try{return localStorage.getItem('jg_tok');}catch(e){return '';}})()||'';
- const pend=!!JG_VERIFY;if(!pend)jgUnlockToday();
+ const pend=!!JG_VERIFY;
  JG_FIELDS.forEach(id=>{if($(id)&&f[id]!=null)$(id).value=f[id];});if($('iTU'))$('iTU').checked=!!f.iTU;
+ if(!pend)jgUnlockToday();
  if(!f.iName)return;
  if($('go'))$('go').click();
  let tries=0;const wait=setInterval(()=>{tries++;const c=$('jgdayCard');
@@ -2096,7 +2105,7 @@ function jgArriveForPay(){if(!/[?&]jgpay=1(&|$)/.test(location.search))return;
 window.addEventListener('load',()=>setTimeout(jgArriveForPay,700));
 /* ===== 결제창에서 돌아오는 순간: 바로 '바탕화면 저장' 화면 ===== */
 function jgWaiting(){try{const t=+localStorage.getItem('jg_waitpay');return t&&Date.now()-t<3600e3;}catch(e){return false;}}
-function jgUnlockToday(){try{localStorage.setItem('jg_unlock',JSON.stringify({d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE)}));localStorage.removeItem('jg_resume');localStorage.removeItem('jg_waitpay');}catch(e){}jgLockAll();}
+function jgUnlockToday(){jgSetUnlock(false);try{localStorage.removeItem('jg_waitpay');}catch(e){}jgLockAll();}
 function jgSaveWallNow(){JISU.saveWallpaper($('jgdayPlate').querySelector('svg'),jgFile('day',true),JG.day.theme,()=>{});}
 function jgPaidSheet(){
  if(JG_PAID_RETURN)return;
