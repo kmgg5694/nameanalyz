@@ -415,7 +415,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 
 .jgbadge .jgbt{display:block}
 .jgbadge .jgbt strong{display:inline;font-weight:800}
-</style>
+.ecell .gh{position:absolute;left:6px;top:5px;font-size:15px;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;color:#fff;font-family:'Noto Serif CJK KR',serif}.ecell .gh.G{background:#1e8e4a}.ecell .gh.R{background:#c62828}.ecell .gh.Y{background:#c99a06}</style>
 </head>
 <body>
 <header>
@@ -1802,7 +1802,7 @@ function mhShareTxt(title,body,TN){
 }
 /* --- 비로그인 맛보기 화면: 오늘의 일진만 --- */
 function lockHTML(){const fk=t=>'<div class="fk"><b>'+t+'</b><div class="bar" style="width:92%"></div><div class="bar" style="width:78%"></div><div class="bar" style="width:85%"></div></div>';
- return '<div class="lockwrap"><div class="lockfake" aria-hidden="true">'+fk('이날의 주된 기운 · 주도수')+'<div class="fk"><b>12칸 포국도</b><div class="grid">'+'<i></i>'.repeat(12)+'</div></div>'+fk('합·충·극 원리')+fk('평생운 · 년운 · 월운 · 일운 · 시운 상세')+fk('길한 달 · 조심할 달 풀이')+'</div>'+
+ return '<div class="lockwrap"><div class="lockfake" aria-hidden="true">'+fk('합·충·극 원리')+fk('평생운 · 년운 · 월운 · 일운 · 시운 상세')+fk('길한 달 · 조심할 달 풀이')+'</div>'+
  '<div class="lockbox"><div class="lockin"><div class="ico">🔒</div><p>상세 평생운과 연·월·시 풀이는<br>전화 상담으로 안내해 드립니다.</p><a class="lockgo" href="tel:01056947817" style="text-decoration:none;display:inline-block;background:var(--navy,#1e2a4a);color:#fff;font-weight:800;font-size:18px;padding:12px 22px;border-radius:999px">📞 상담 010-5694-7817</a></div></div></div>';}
 function ilJinTbl(B){const P=ST.P;const r=B.dayRel;const info=NUM_INFO[B.lead];const pick=r.br.v!==0?r.br.v:r.st.v;
  return '<section class="card"><h2>오늘의 일진표</h2><div class="kv"><div>일진</div><div><b class="hj" style="font-size:20px">'+gz(B.dI)+'</b>일 · 음력 '+B.lun.m+'월 '+B.lun.d+'일</div>'+
@@ -1823,12 +1823,12 @@ function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear
  const D=applyTeach(buildDay(P,q,cb),P,false);const rel=relPlain(D.dI);const s=gradeS(D.grade)+sgn(rel.sc);
  const title='오늘의 일진 — 양력 '+q.y+'.'+q.m+'.'+q.d+' (음력 '+D.lun.m+'.'+D.lun.d+') '+gzK(D.dI)+'일';
  const body='<section class="card"><h2>오늘 총평</h2><div class="sbig">'+lt(s)+LT_WORD[lightOf(s)]+'</div><div class="stxt">'+todayIntro(P,D)+esc(GRADE_INFO[D.grade].d.replace(/칸별 길흉을 보고 /,'시간대별 신호등을 보고 '))+adjNote(D.grade,s,'이날')+'</div><div class="eb"><div class="et">이날 '+gzK(D.dI)+'과 나의 궁합</div>'+rel.html+'</div></section>'
-  +ilJinTbl(D)+'<section class="card"><h2>오늘 시간별 운세 (두 시간마다)</h2><div class="mgrid">'+D.cells.map((c,i)=>{const b=(i+2)%12;const sc=cellScore(D,i);const now=b===cb;return '<div class="hbtn"'+(now?' style="border-color:var(--navy);border-width:3px;background:#fff8e1"':'')+'>'+(now?'<b style="display:block;font-size:12px;color:var(--navy)">지금</b>':'')+bTime(b).replace('~','<br>~')+lt(sc)+'<b style="display:block;font-size:14px">'+LT_WORD[lightOf(sc)]+'</b><small>'+toHangul(ZHI[b])+'시</small></div>';}).join('')+'</div><div class="hint">🟢좋음 시간에 중요한 일을, 🔴조심 시간에는 몸가짐을 조심하세요.</div></section>';
+  +ilJinTbl(D)+easyGrid(D,'day')+'<section class="card"><h2>오늘 시간별 운세 (두 시간마다)</h2><div class="mgrid">'+D.cells.map((c,i)=>{const b=(i+2)%12;const sc=cellScore(D,i);const now=b===cb;return '<div class="hbtn"'+(now?' style="border-color:var(--navy);border-width:3px;background:#fff8e1"':'')+'>'+(now?'<b style="display:block;font-size:12px;color:var(--navy)">지금</b>':'')+bTime(b).replace('~','<br>~')+lt(sc)+'<b style="display:block;font-size:14px">'+LT_WORD[lightOf(sc)]+'</b><small>'+toHangul(ZHI[b])+'시</small></div>';}).join('')+'</div><div class="hint">🟢좋음 시간에 중요한 일을, 🔴조심 시간에는 몸가짐을 조심하세요.</div></section>';
  let h='<div class="enav"><div class="ettl">'+esc(title)+'</div></div>'+body.replace('</section>',jgDayBtn(s,D.grade)+'</section>')+jgHTML('day')+lockHTML();
  mhShareTxt(title,body,'오늘 운');
  h+='<section class="card cta">더 자세한 풀이와 상담은<br><a href="tel:01056947817">📞 풍백테크 010-5694-7817</a></section>';
  if(typeof ttsStop==='function'&&TTS_ON)ttsStop();if(typeof plRender==='function')plRender();$('simple').innerHTML=h;applyLang($('simple'));
- jgMount(s,D.grade);}
+ $('simple').querySelectorAll('.ecell').forEach(b=>b.onclick=()=>easyCell(D,'day',+b.dataset.i));jgMount(s,D.grade);}
 /* ===== 결제 확인 창구(Cloudflare Worker) — 관리자 설정 JISU_VERIFY_URL 이 있으면 서버로 진짜 결제를 확인 ===== */
 const JG_VERIFY=String(window.JISU_VERIFY_URL||'').trim().replace(/\/+$/,'');
 function jgNewTok(){const a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');}
@@ -2236,7 +2236,7 @@ function easyGrid(B,mode){const rn={life:['1행','2행','3행','4행'],year:['�
  let h='<section class="card"><h2>12칸 포국도 — 기본수 '+B.base+' · 주도수 '+B.lead+' ('+B.base+B.lead+'번)</h2><div class="egrid">';
  B.cells.forEach((a,i)=>{if(i%3===0)h+='<div class="erow">'+R[i/3]+'</div>';const s=cellScore(B,i),L=lightOf(s);
   const lab=mode==='life'?a.ranges.filter(r=>r[0]<=99).map(r=>r[0]===r[1]?r[0]:r[0]+'~'+r[1]).join(', ')+'세':(mode==='year'||mode==='month')?(i+1)+'월':bTime((i+2)%12).replace('~','<br>~')+'<small style="display:block;font-weight:400;color:var(--sub);font-size:11px">'+toHangul(ZHI[(i+2)%12])+'시</small>';
-  h+='<button type="button" class="ecell '+L+(a.cur?' cur':'')+'" data-i="'+i+'"><div class="el">'+lab+'</div><div class="eg"><span class="hj">'+gz(a.gzI)+'</span>'+(LANG==='hangul'?'':' <small>'+toHangul(gz(a.gzI))+'</small>')+'</div><div class="en">'+a.num+'<small>'+numLabel(a.num,a.gzI,a.br,true)+'</small></div><div class="ets">'+easyTags(a)+'</div><span class="lt '+L+'"></span></button>';});
+  h+='<button type="button" class="ecell '+L+(a.cur?' cur':'')+'" data-i="'+i+'"><b class="gh '+L+'">'+(L==='G'?'吉':L==='R'?'凶':'平')+'</b><div class="el">'+lab+'</div><div class="eg"><span class="hj">'+gz(a.gzI)+'</span>'+(LANG==='hangul'?'':' <small>'+toHangul(gz(a.gzI))+'</small>')+'</div><div class="en">'+a.num+'<small>'+numLabel(a.num,a.gzI,a.br,true)+'</small></div><div class="ets">'+easyTags(a)+'</div><span class="lt '+L+'"></span></button>';});
  h+='</div><div class="hint">'+lt(1)+'좋음 '+lt(0)+'보통 '+lt(-1)+'조심 · <span class="etg g">합·생</span> 맞는 기운 <span class="etg b">충·형·파·해·원진·극</span> 부딪치는 기운 · 일주 '+gz(ST.P.saju.dIdx)+'('+toHangul(gz(ST.P.saju.dIdx))+') 기준<br>칸을 누르면 그 칸의 풀이가 나옵니다. 금색 테두리가 지금입니다.</div></section>';
  return h;}
 function easyCell(B,mode,i){const a=B.cells[i],R=B.rows[Math.floor(i/3)],sc=cellScore(B,i),rel=relPlain(a.gzI);
