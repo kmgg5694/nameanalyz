@@ -1811,10 +1811,18 @@ function ilJinTbl(B){const P=ST.P;const r=B.dayRel;const info=NUM_INFO[B.lead];c
  '<div>일지 대조</div><div>'+ZHI[P.saju.dIdx%12]+'↔'+ZHI[B.dI%12]+' '+(r.br.t.join('·')||'무관')+' '+vtxt(r.br.v,'吉','凶','平')+'</div>'+
  '<div>일간 대조</div><div>'+GAN[P.saju.dIdx%10]+'↔'+GAN[B.dI%10]+' '+r.st.t+' '+vtxt(r.st.v,'合','沖剋')+'</div></div>'+
  '<div class="sec">오늘의 풀이</div><div>'+(pick>0?info.good:info.bad)+'</div></section>';}
+function todayIntro(P,D){const NC=NUM_CHAR[P.base]||{t:'',d:['']},ni=NUM_INFO[D.lead];const gi=GRADE_INFO[D.grade];
+ const bs=P.lun.m+P.lun.d+1,ds=D.lun.m+D.lun.d;const sgn=gi.s>0?1:gi.s<0?-1:0;
+ const ef=sgn>0?'오늘은 이 기운이 <b>좋게</b> 작용합니다: '+ni.good:sgn<0?'오늘은 이 기운이 <b>어긋나게</b> 작용합니다: '+ni.bad:'좋게 작용하면 '+ni.good+' 어긋나면 '+ni.bad;
+ const gw=gi.t.replace(/\(.*\)/,'');
+ return '<div class="tintro" style="text-align:left;font-size:15px;line-height:1.65;margin:6px 0 10px">'+
+ '<p style="margin:0 0 8px"><b>① '+esc(P.name)+' 님의 평생기본수는 '+P.base+'</b> <span class="hj">('+NC.t+')</span><br><small style="color:var(--sub)">음력 생월 '+P.lun.m+' + 생일 '+P.lun.d+' + 1 = '+bs+(bs!==P.base?' → '+P.base:'')+'</small><br>'+NC.d[0]+'</p>'+
+ '<p style="margin:0 0 8px"><b>② 오늘의 일진주도수는 '+D.lead+'</b> <span class="hj">('+numWord(D.lead,D.age)+')</span> — '+ni.r+'의 수<br><small style="color:var(--sub)">오늘 음력 '+D.lun.m+'월 '+D.lun.d+'일 → '+D.lun.m+' + '+D.lun.d+' = '+ds+(ds!==D.lead?' → '+D.lead:'')+' (9를 넘으면 9로 나눈 나머지, 0은 9)</small><br>'+ef+'</p>'+
+ '<p style="margin:0 0 8px"><b>③ 기본수 '+P.base+'과 주도수 '+D.lead+'이 만나는 81포국도 '+P.base+D.lead+'번은 <span class="tg c'+D.grade+'">'+D.grade+'</span> 등급입니다.</b><br>그래서 오늘 전체 운세는 <b>「'+(LANG==='hangul'?gw:gi.t)+'」</b>입니다.</p></div>';}
 function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};const cb=hourBranch(n.getHours(),n.getMinutes());
  const D=applyTeach(buildDay(P,q,cb),P,false);const rel=relPlain(D.dI);const s=gradeS(D.grade)+sgn(rel.sc);
  const title='오늘의 일진 — 양력 '+q.y+'.'+q.m+'.'+q.d+' (음력 '+D.lun.m+'.'+D.lun.d+') '+gzK(D.dI)+'일';
- const body='<section class="card"><h2>오늘 총평</h2><div class="sbig">'+lt(s)+LT_WORD[lightOf(s)]+'</div><div class="stxt">'+esc(GRADE_INFO[D.grade].d.replace(/칸별 길흉을 보고 /,'시간대별 신호등을 보고 '))+adjNote(D.grade,s,'이날')+'</div><div class="eb"><div class="et">이날 '+gzK(D.dI)+'과 나의 궁합</div>'+rel.html+'</div></section>'
+ const body='<section class="card"><h2>오늘 총평</h2><div class="sbig">'+lt(s)+LT_WORD[lightOf(s)]+'</div><div class="stxt">'+todayIntro(P,D)+esc(GRADE_INFO[D.grade].d.replace(/칸별 길흉을 보고 /,'시간대별 신호등을 보고 '))+adjNote(D.grade,s,'이날')+'</div><div class="eb"><div class="et">이날 '+gzK(D.dI)+'과 나의 궁합</div>'+rel.html+'</div></section>'
   +ilJinTbl(D)+'<section class="card"><h2>오늘 시간별 운세 (두 시간마다)</h2><div class="mgrid">'+D.cells.map((c,i)=>{const b=(i+2)%12;const sc=cellScore(D,i);const now=b===cb;return '<div class="hbtn"'+(now?' style="border-color:var(--navy);border-width:3px;background:#fff8e1"':'')+'>'+(now?'<b style="display:block;font-size:12px;color:var(--navy)">지금</b>':'')+bTime(b).replace('~','<br>~')+lt(sc)+'<b style="display:block;font-size:14px">'+LT_WORD[lightOf(sc)]+'</b><small>'+toHangul(ZHI[b])+'시</small></div>';}).join('')+'</div><div class="hint">🟢좋음 시간에 중요한 일을, 🔴조심 시간에는 몸가짐을 조심하세요.</div></section>';
  let h='<div class="enav"><div class="ettl">'+esc(title)+'</div></div>'+body.replace('</section>',jgDayBtn(s,D.grade)+'</section>')+jgHTML('day')+lockHTML();
  mhShareTxt(title,body,'오늘 운');
@@ -2267,7 +2275,7 @@ function renderSimple(){const P=ST.P;if(!P)return;if(!AUTH.user){renderTaster();
    body+='<section class="card"><h2>이달의 날마다 신호등 (음력 날짜)</h2>'+sd+'</div><div class="hint">날짜를 누르면 그날 일운으로 넘어갑니다.</div></section>';}}}
  else{const day=ES.mode==='day';const _n=new Date();const isT=q.y===_n.getFullYear()&&q.m===_n.getMonth()+1&&q.d===_n.getDate();const cb=day?(isT?hourBranch(_n.getHours(),_n.getMinutes()):null):hourBranch(ST.qT[0],ST.qT[1]);const D=applyTeach(buildDay(P,q,cb),P,false);GB=D;const rel=relPlain(D.dI);const s=gradeS(D.grade)+sgn(rel.sc);
   if(day){title='양력 '+q.y+'.'+q.m+'.'+q.d+' (음력 '+D.lun.m+'.'+D.lun.d+') '+gzK(D.dI)+'일';
-   body+='<section class="card"><h2>오늘 총평</h2><div class="sbig">'+lt(s)+LT_WORD[lightOf(s)]+'</div><div class="stxt">'+esc(GRADE_INFO[D.grade].d.replace(/칸별 길흉을 보고 /,'시간대별 신호등을 보고 '))+adjNote(D.grade,s,'이날')+'</div><div class="eb"><div class="et">이날 '+gzK(D.dI)+'과 나의 궁합</div>'+rel.html+'</div></section>';
+   body+='<section class="card"><h2>오늘 총평</h2><div class="sbig">'+lt(s)+LT_WORD[lightOf(s)]+'</div><div class="stxt">'+todayIntro(P,D)+esc(GRADE_INFO[D.grade].d.replace(/칸별 길흉을 보고 /,'시간대별 신호등을 보고 '))+adjNote(D.grade,s,'이날')+'</div><div class="eb"><div class="et">이날 '+gzK(D.dI)+'과 나의 궁합</div>'+rel.html+'</div></section>';
    body+='<section class="card"><h2>이날의 주된 기운</h2>'+numBlock(D.lead,gradeS(D.grade),D.dI)+'</section>';
    const tn=['새벽~아침 (03:30~09:29)','낮 (09:30~15:29)','오후~저녁 (15:30~21:29)','밤 (21:30~03:29)'];
    body+='<section class="card"><h2>시간대별 풀이</h2>'+D.rows.map((R,r)=>'<div class="qrt">'+lt(R.g)+'<b>'+tn[r]+'</b> · '+LT_WORD[lightOf(R.g)]+rowTexts(R)+'</div>').join('')+'</section>';
