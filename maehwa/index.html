@@ -1967,7 +1967,7 @@ function jgSetUnlock(all){try{let r=JSON.parse(localStorage.getItem('jg_unlock')
  localStorage.setItem('jg_unlock',JSON.stringify(r));localStorage.removeItem('jg_resume');}catch(e){}}
 function jgAuthed(){try{const r=JSON.parse(localStorage.getItem('jg_unlock')||'null');
  if(!r||r.d!==jgDayKey()||r.c!==mhHash('jisu|'+UNLOCK_CODE))return false;
- if(!Array.isArray(r.p))return true; /* 예전 방식으로 오늘 이미 열린 기기: 오늘 밤까지만 */
+ if(!Array.isArray(r.p))return false; /* 예전 방식(기기 전체) 기록은 무효: 사람별로 다시 열어야 함 */
  return !!r.all||r.p.indexOf(jgPersonKey())>=0;}catch(e){return false;}}
 function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름과 생년월일을 넣어 부적을 만들어 주세요.';return;}
  if(jgAuthed()){fn();return;}
