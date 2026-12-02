@@ -415,7 +415,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 
 .jgbadge .jgbt{display:block}
 .jgbadge .jgbt strong{display:inline;font-weight:800}
-.ecell .gh{position:absolute;left:6px;top:5px;font-size:15px;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;color:#fff;font-family:'Noto Serif CJK KR',serif}.ecell .gh.G{background:#1e8e4a}.ecell .gh.R{background:#c62828}.ecell .gh.Y{background:#c99a06}</style>
+.ecell .gh{position:absolute;left:6px;top:5px;font-size:15px;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;color:#fff;font-family:'Noto Serif CJK KR',serif}.ecell .gh.G{background:#1e8e4a}.ecell .gh.R{background:#c62828}.ecell .gh.Y{background:#c99a06}.pgk{display:flex;flex-direction:column;gap:8px;margin:6px 0}.pgr{display:grid;grid-template-columns:44px 1fr 1fr 1fr 70px;gap:6px;align-items:stretch}.pgn{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--sub);font-size:14px}.pgc{position:relative;border:3px solid var(--line);border-radius:10px;background:#fff;text-align:center;padding:16px 2px 6px}.pgc i{display:block;font-style:normal;font-size:30px;font-weight:900;color:var(--navy);line-height:1.1}.pgc small{display:block;font-size:12px;color:var(--sub)}.pgc.G{border-color:#1e8e4a;background:#f1faf4}.pgc.R{border-color:#c62828;background:#fff4f4}.pgc.Y{border-color:#e0b000;background:#fffbea}.pgc .gh,.pgx .gh{position:absolute;left:4px;top:4px;font-size:13px;font-weight:900;line-height:1;padding:2px 4px;border-radius:5px;color:#fff;font-family:'Noto Serif CJK KR',serif}.pgx .gh{position:static;display:inline-block;font-size:15px;padding:3px 6px}.gh.G{background:#1e8e4a}.gh.R{background:#c62828}.gh.Y{background:#c99a06}.pgt{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-weight:900;font-size:18px;color:#fff;line-height:1.2}.pgt b{font-size:15px;font-family:'Noto Serif CJK KR',serif}.pgt.G{background:#1e8e4a}.pgt.R{background:#c62828}.pgt.Y{background:#c99a06}.pgx{border-top:1px dashed var(--line);padding:8px 0 2px}.pgx h3{margin:0 0 4px;font-size:16px}</style>
 </head>
 <body>
 <header>
@@ -1819,11 +1819,20 @@ function todayIntro(P,D){const NC=NUM_CHAR[P.base]||{t:'',d:['']},ni=NUM_INFO[D.
  '<p style="margin:0 0 8px"><b>① '+esc(P.name)+' 님의 평생기본수는 '+P.base+'입니다.</b> <span class="hj tskip">('+NC.t+')</span><span class="tskip" style="display:block;font-size:13px;color:var(--sub)">음력 생월 '+P.lun.m+' + 생일 '+P.lun.d+' + 1 = '+bs+(bs!==P.base?' → '+P.base:'')+'</span><span style="display:block">'+NC.d[0]+'</span></p>'+
  '<p style="margin:0 0 8px"><b>② 오늘의 일진주도수는 '+D.lead+'입니다.</b> <span class="hj tskip">('+numWord(D.lead,D.age)+')</span> '+ni.r.replace(/·/g,', ')+'의 수입니다.<span class="tskip" style="display:block;font-size:13px;color:var(--sub)">오늘 음력 '+D.lun.m+'월 '+D.lun.d+'일 → '+D.lun.m+' + '+D.lun.d+' = '+ds+(ds!==D.lead?' → '+D.lead:'')+' (9를 넘으면 9로 나눈 나머지, 0은 9)</span><span style="display:block">'+ef+'</span></p>'+
  '<p style="margin:0 0 8px"><b>③ 기본수 '+P.base+'과 주도수 '+D.lead+'이 만나는 81포국도 '+P.base+D.lead+'번은 <span class="tg c'+D.grade+'">'+D.grade+'</span> 등급입니다.</b> 그래서 오늘 전체 운세는 <b>「'+(LANG==='hangul'?gw:gi.t)+'」</b>입니다.</p></div>';}
+function pgkCard(D){const GH={G:'吉',Y:'平',R:'凶'};let g='<div class="pgk">';
+ for(let r=0;r<4;r++){const cs=D.cells.slice(r*3,r*3+3),R=D.rows[r],RL=lightOf(R.g);
+  g+='<div class="pgr"><span class="pgn">'+(r+1)+'행</span>'+cs.map((a,j)=>{const L=lightOf(cellScore(D,r*3+j));return '<span class="pgc '+L+'"><b class="gh '+L+'">'+GH[L]+'</b><i>'+a.num+'</i><small>'+a.word+'</small></span>';}).join('')+'<span class="pgt '+RL+'">'+R.trip+'<br><b>'+GH[RL]+'</b></span></div>';}
+ g+='</div>';
+ let x='';for(let r=0;r<4;r++){const cs=D.cells.slice(r*3,r*3+3),R=D.rows[r],RL=lightOf(R.g);let t=rowTexts(R);
+  if(LANG==='hangul')t=t.replace(/<b>([^<(]+)\([^)]*\)<\/b>/g,'<b>$1</b>');
+  if(!t)t='<p style="margin:6px 0">원조 해설에 따로 나오지 않는 조합입니다. 각 수의 뜻: '+cs.map(c=>c.num+'('+c.word+')').join(', ')+'.</p>';
+  x+='<div class="pgx"><h3><span class="gh tskip '+RL+'">'+GH[RL]+'</span> '+(r+1)+'행 <span class="tskip">'+R.trip+'</span><span style="display:none">'+R.trip.split('').join(' ')+'</span> — '+(RL==='G'?'길':RL==='R'?'흉':'평')+'</h3>'+t+'</div>';}
+ return '<section class="card"><h2>오늘의 일운 포국도 — 기본수 '+D.base+' · 주도수 '+D.lead+' ('+D.base+D.lead+'번)</h2>'+g+'<div class="hint">칸마다 吉·平·凶, 오른쪽은 그 줄 세 수의 조합과 길흉입니다. 시간별 길흉은 아래 시간별 운세에서 보세요.</div><div class="sec">줄별 원조 해설</div>'+x+'</section>';}
 function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};const cb=hourBranch(n.getHours(),n.getMinutes());
  const D=applyTeach(buildDay(P,q,cb),P,false);const rel=relPlain(D.dI);const s=gradeS(D.grade)+sgn(rel.sc);
  const title='오늘의 일진 — 양력 '+q.y+'.'+q.m+'.'+q.d+' (음력 '+D.lun.m+'.'+D.lun.d+') '+gzK(D.dI)+'일';
  const body='<section class="card"><h2>오늘 총평</h2><div class="sbig">'+lt(s)+LT_WORD[lightOf(s)]+'</div><div class="stxt">'+todayIntro(P,D)+esc(GRADE_INFO[D.grade].d.replace(/칸별 길흉을 보고 /,'시간대별 신호등을 보고 '))+adjNote(D.grade,s,'이날')+'</div><div class="eb"><div class="et">이날 '+gzK(D.dI)+'과 나의 궁합</div>'+rel.html+'</div></section>'
-  +ilJinTbl(D)+easyGrid(D,'day')+'<section class="card"><h2>오늘 시간별 운세 (두 시간마다)</h2><p style="margin:0 0 8px">시간별 운세는 아래 표의 길, 평, 흉 신호등으로 보세요.</p><div class="mgrid">'+D.cells.map((c,i)=>{const b=(i+2)%12;const sc=cellScore(D,i);const now=b===cb;return '<div class="hbtn"'+(now?' style="border-color:var(--navy);border-width:3px;background:#fff8e1"':'')+'>'+(now?'<b style="display:block;font-size:12px;color:var(--navy)">지금</b>':'')+bTime(b).replace('~','<br>~')+lt(sc)+'<b style="display:block;font-size:14px">'+({G:'길',Y:'평',R:'흉'})[lightOf(sc)]+'</b><small>'+toHangul(ZHI[b])+'시</small></div>';}).join('')+'</div><div class="hint">🟢길 · 🟡평 · 🔴흉 — 길한 시간에 중요한 일을, 흉한 시간에는 몸가짐을 조심하세요.</div></section>';
+  +ilJinTbl(D)+pgkCard(D)+'<section class="card"><h2>오늘 시간별 운세 (두 시간마다)</h2><p style="margin:0 0 8px">시간별 운세는 아래 표의 길, 평, 흉 신호등으로 보세요.</p><div class="mgrid">'+D.cells.map((c,i)=>{const b=(i+2)%12;const sc=cellScore(D,i);const now=b===cb;return '<div class="hbtn"'+(now?' style="border-color:var(--navy);border-width:3px;background:#fff8e1"':'')+'>'+(now?'<b style="display:block;font-size:12px;color:var(--navy)">지금</b>':'')+bTime(b).replace('~','<br>~')+lt(sc)+'<b style="display:block;font-size:14px">'+({G:'길',Y:'평',R:'흉'})[lightOf(sc)]+'</b><small>'+toHangul(ZHI[b])+'시</small></div>';}).join('')+'</div><div class="hint">🟢길 · 🟡평 · 🔴흉 — 길한 시간에 중요한 일을, 흉한 시간에는 몸가짐을 조심하세요.</div></section>';
  let h='<div class="enav"><div class="ettl">'+esc(title)+'</div></div>'+body.replace('</section>',jgDayBtn(s,D.grade)+'</section>')+jgHTML('day');
  mhShareTxt(title,body,'오늘 운');
  h+='<section class="card cta"><a href="tel:01056947817">📞 풍백테크 010-5694-7817</a></section>';
@@ -2449,10 +2458,10 @@ function ttsClean(s){return toHangul(s).replace(/\n+/g,'\u0001').replace(/⚠️
 function ttsChunks(root){const C=root.cloneNode(true);
  C.querySelectorAll('.sbig .lt,.qrt>.lt').forEach(e=>e.remove());
  C.querySelectorAll('.lt').forEach(e=>{const w=e.classList.contains('G')?'좋음':e.classList.contains('R')?'조심':'보통';e.replaceWith(' '+w+' ');});
- C.querySelectorAll('.mgrid,.egrid,.tskip,.lockwrap,.etabs,.enav button,#e0,.cta,.dgrid,.hint,details>summary,button.ageb small,script,style').forEach(e=>e.remove());
+ C.querySelectorAll('.pgk,.mgrid,.egrid,.tskip,.lockwrap,.etabs,.enav button,#e0,.cta,.dgrid,.hint,details>summary,button.ageb small,script,style').forEach(e=>e.remove());
  C.querySelectorAll('p,div,li').forEach(e=>e.insertAdjacentText('beforebegin','\n'));
  const out=[];
- C.querySelectorAll('h2,.sbig,p,.eb>div,.qrt,.okli,.ngli,.warnli,li,.ettl,.mbtn,.hbtn,.ageb,.gdesc,.rw,.big-sum').forEach(e=>{if(e.closest('.qrt')&&!e.classList.contains('qrt'))return;const t=ttsClean(e.innerText||e.textContent);if(t)out.push(t);});
+ C.querySelectorAll('h2,.pgx h3,.sbig,p,.eb>div,.qrt,.okli,.ngli,.warnli,li,.ettl,.mbtn,.hbtn,.ageb,.gdesc,.rw,.big-sum').forEach(e=>{if(e.closest('.qrt')&&!e.classList.contains('qrt'))return;const t=ttsClean(e.innerText||e.textContent);if(t)out.push(t);});
  const uniq=[];out.forEach(t=>{if(!uniq.includes(t))uniq.push(t);});
  const res=[];uniq.forEach(t=>t.split(/(?<=[.!?。])\s+|\n+/).forEach(x=>{x=x.trim();if(x)res.push(x);}));return res;}
 let TTS_WL=null,TTS_KA=null,TTS_CUR=null,TTS_LAST=0,TTS_IDLE=0;
