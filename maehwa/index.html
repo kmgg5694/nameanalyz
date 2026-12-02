@@ -22,7 +22,7 @@ var KAKAO_CHAT_URL = '';
 
 /* ④ 오늘의 인증 비밀번호 (결제한 손님에게 알려 줄 코드)
       바꾸면 예전 코드로 풀었던 손님도 새 코드를 다시 넣어야 합니다 */
-var UNLOCK_CODE = '1234';
+var UNLOCK_CODE = '';
 /* 결제 확인 창구 주소 (Cloudflare Worker). 비어 있으면 예전 방식(인증 코드·주문번호 모양만 확인).
    채우면: 진짜 결제된 것만 열림, 1234 같은 코드는 더 이상 안 통함 */
 var JISU_VERIFY_URL = '';
@@ -1958,15 +1958,17 @@ function jgOrderOk(v){v=String(v).replace(/\D/g,'');if(!/^\d{16,20}$/.test(v))re
  const f=x=>String(x.getFullYear()).slice(2)+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');
  const n=new Date(),y=new Date(n.getTime()-864e5),hh=+v.slice(6,8),mm=+v.slice(8,10);
  return (v.slice(0,6)===f(n)||v.slice(0,6)===f(y))&&hh<24&&mm<60;}
+const JG_ADM_H='c75795c67ac25bb4',JG_VER=mhHash('jisu|v3');
+function jgIsAdm(v){return !!v&&mhHash('jisuadm|'+String(v).replace(/\s/g,''))===JG_ADM_H;}
 function jgDayKey(){const t=jgToday();return t.y+'-'+t.m+'-'+t.d;}
 /* 결제 1건 = 그날 그 사람 1명 (이름·생년월일 기준). 사장님 열쇠(관리자)는 그날 전체 */
 function jgPersonKey(){const B=jgBirth();return mhHash('p|'+B.name+'|'+B.year+'|'+B.month+'|'+B.day);}
 function jgSetUnlock(all){try{let r=JSON.parse(localStorage.getItem('jg_unlock')||'null');
- if(!r||r.d!==jgDayKey()||r.c!==mhHash('jisu|'+UNLOCK_CODE)||!Array.isArray(r.p))r={d:jgDayKey(),c:mhHash('jisu|'+UNLOCK_CODE),p:[],all:false};
+ if(!r||r.d!==jgDayKey()||r.c!==JG_VER||!Array.isArray(r.p))r={d:jgDayKey(),c:JG_VER,p:[],all:false};
  if(all)r.all=true;else{const k=jgPersonKey();if(r.p.indexOf(k)<0)r.p.push(k);}
  localStorage.setItem('jg_unlock',JSON.stringify(r));localStorage.removeItem('jg_resume');}catch(e){}}
 function jgAuthed(){try{const r=JSON.parse(localStorage.getItem('jg_unlock')||'null');
- if(!r||r.d!==jgDayKey()||r.c!==mhHash('jisu|'+UNLOCK_CODE))return false;
+ if(!r||r.d!==jgDayKey()||r.c!==JG_VER)return false;
  if(!Array.isArray(r.p))return false; /* 예전 방식(기기 전체) 기록은 무효: 사람별로 다시 열어야 함 */
  return !!r.all||r.p.indexOf(jgPersonKey())>=0;}catch(e){return false;}}
 function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름과 생년월일을 넣어 부적을 만들어 주세요.';return;}
@@ -1995,7 +1997,7 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
    jgVerify('code='+encodeURIComponent(v.replace(/\s/g,'')),(res,d)=>{if(res)ok(d&&d.admin);
     else if(res===null)$('jgAM').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';
     else $('jgAM').textContent=d&&d.reason==='used'?'이 주문번호는 이미 여러 번 사용되었습니다. 문의: 010-5694-7817':'결제가 확인되지 않습니다. 영수증의 주문번호(숫자)를 다시 확인해 주세요. 결제 직후라면 1분 뒤 다시 눌러 주세요.';});return;}
-  if(v&&v===String(UNLOCK_CODE)){ok(true);}
+  if(jgIsAdm(v)){ok(true);}
   else if(v&&PAYMENT_LINK_URL&&jgOrderOk(v)){
    /* 주문번호 1개 = 1명: 이 기기에서 이미 다른 사람에게 쓴 주문번호는 거절 */
    const on=v.replace(/\D/g,'');let used={};try{used=JSON.parse(localStorage.getItem('jg_orders')||'{}')||{};}catch(e){}
@@ -2072,6 +2074,8 @@ function jgReturnFromPay(){if(!JG_PAID_RETURN)return;
  const tok=q.get('k')||(()=>{try{return localStorage.getItem('jg_tok');}catch(e){return '';}})()||'';
  const pend=!!JG_VERIFY;
  JG_FIELDS.forEach(id=>{if($(id)&&f[id]!=null)$(id).value=f[id];});if($('iTU'))$('iTU').checked=!!f.iTU;
+ const pk=mhHash('p|'+(f.iName||'')+'|'+(f.iY||'')+'|'+(f.iM||'')+'|'+(f.iD||''));
+ if(!pend){if(!saved||!saved.f||mhHash('p|'+(saved.f.iName||'')+'|'+(saved.f.iY||'')+'|'+(saved.f.iM||'')+'|'+(saved.f.iD||''))!==pk)return;}
  if(!pend)jgUnlockToday();
  if(!f.iName)return;
  if($('go'))$('go').click();
@@ -2135,7 +2139,9 @@ function jgPaidSheet(){
   '<p class="jgstep">또는 주문번호를 직접 넣으세요</p><input id="jgCode2" inputmode="numeric" autocomplete="off" placeholder="주문번호 (숫자 18자리) 또는 인증 코드">'+
   '<div class="am" id="jgAM2"></div><button type="button" class="btn" id="jgOk2">📱 바탕화면 저장</button>'+
   '<div class="hint" style="margin-top:8px">주문번호는 결제 영수증 맨 위에 있습니다. 아직 결제 전이면 창을 닫고 결제를 먼저 해 주세요.</div></div>');
- const ok=v=>{v=String(v||'').trim();return v&&(v===String(UNLOCK_CODE)||jgOrderOk(v));};
+ const ok=v=>{v=String(v||'').trim();if(jgIsAdm(v))return true;if(!jgOrderOk(v))return false;
+  const on=v.replace(/\D/g,'');let used={};try{used=JSON.parse(localStorage.getItem('jg_orders')||'{}')||{};}catch(e){}
+  const me=jgPersonKey();if(used[on]&&used[on]!==me)return false;used[on]=me;try{localStorage.setItem('jg_orders',JSON.stringify(used));}catch(e){}return true;};
  const done=()=>{jgUnlockToday();closeM();setTimeout(()=>{jgSaveWallNow();$('jgdayMsg').innerHTML='<b style="color:#2e7d32;font-size:17px">✅ 바탕화면 그림을 저장했습니다. 사진(갤러리) → 다운로드 앨범에서 바탕화면으로 설정하세요.</b>';},150);};
  $('jgPasteGo').onclick=()=>{try{navigator.clipboard.readText().then(v=>{if(ok(v))done();else{$('jgCode2').value=v||'';$('jgAM2').textContent='복사된 내용이 주문번호가 아닙니다. 영수증의 주문번호를 길게 눌러 복사해 오세요.';}},()=>{$('jgAM2').textContent='붙여넣기가 막혀 있습니다. 아래 칸을 길게 눌러 [붙여넣기] 하세요.';$('jgCode2').focus();});}catch(e){$('jgAM2').textContent='아래 칸을 길게 눌러 [붙여넣기] 하세요.';$('jgCode2').focus();}};
  $('jgOk2').onclick=()=>{if(ok($('jgCode2').value))done();else $('jgAM2').textContent='주문번호가 맞지 않습니다. 오늘 결제한 영수증의 주문번호(숫자 18자리)를 넣어 주세요.';};}
