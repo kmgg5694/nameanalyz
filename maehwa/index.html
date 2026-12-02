@@ -1980,7 +1980,12 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
   if(JISU.isInApp()&&jgOpenExternal(jgReturnUrl().replace('jgpaid=1','jgpay=1'))){closeM();
    if($('jgdayMsg'))$('jgdayMsg').innerHTML='<b style="color:#1b64da;font-size:17px">🌐 결제는 크롬에서 진행됩니다. 크롬에 열린 매화역수에서 결제해 주세요.</b>';return;}
   jgSaveResume(k);try{localStorage.setItem('jg_waitpay',String(Date.now()));}catch(x){}
-  closeM();if(!jgPayAppCall())location.href=PAYMENT_LINK_URL;};
+  closeM();
+  /* 첫 번째 누름에 결제창이 안 열리는 경우가 있어, 화면이 그대로면 한 번 더 자동으로 요청 */
+  let left=false;const bye=()=>{left=true;};window.addEventListener('pagehide',bye,{once:true});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')left=true;},{once:true});
+  if(!jgPayAppCall()){location.href=PAYMENT_LINK_URL;return;}
+  setTimeout(()=>{if(!left){try{PayApp.payrequest();}catch(x){location.href=PAYMENT_LINK_URL;}}},1800);
+  setTimeout(()=>{if(!left&&$('jgdayMsg'))$('jgdayMsg').innerHTML='<b style="color:#b22222;font-size:16px">결제 창이 열리지 않았으면 부적 가운데 [💳 결제하고 부적 열기]를 한 번 더 눌러 주세요.</b>';},5000);};
  $('jgOk').onclick=go;$('jgCode').onkeydown=e=>{if(e.key==='Enter')go();};}
 /* A4 한 장에 부적만 인쇄 */
 function jgPrint(k){let w=$('jgPrint');if(!w){w=document.createElement('div');w.id='jgPrint';document.body.appendChild(w);}
