@@ -1900,8 +1900,8 @@ function jgFile(k,wall){const J=JG[k];let f=JISU.fileName(J.st);if(k==='day'){co
 function jgMountOne(k,light,grade){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);if(!$k('Card'))return;
  const B=jgBirth();const who=[B.name,B.year,B.month,B.day,light,grade||'',k==='day'?jgToday().d:''].join('|');
  J.light=light;J.grade=grade||'';J.rec=(grade&&JG_GSUM[grade])||JG_SUM[light];if(J.who!==who){J.who=who;J.S=J.rec;}
- $k('Badge').className='jgbadge '+light;if(grade&&JG_GSUM[grade]){const m=(JISU.DICT.sumMeanings||{})[J.rec]||{title:'',desc:''};
-  $k('Badge').innerHTML='<b>'+LT_EMO[light]+' '+C.head+' · 일진 등급 '+grade+' '+JG_GNAME[grade]+'</b><span class="jgbt">오늘은 매화역수 일진 등급이 <strong>'+JG_GNAME[grade]+'('+grade+')</strong>입니다. '+esc(JG_GWHY[grade])+'<br>→ <strong>[정합 '+J.rec+' · '+esc(m.title)+']</strong> 부적을 처방합니다. '+esc(String(m.desc).replace(/\[핵심\]\s*/,''))+'</span>';}
+ $k('Badge').className='jgbadge '+light;if(grade&&JG_GSUM[grade]){const m=(JISU.DICT.sumMeanings||{})[J.rec]||{title:'',desc:''};const gl={AA:'G',A:'G',B:'Y',C:'R',CC:'R'}[grade];$k('Badge').className='jgbadge '+gl;
+  $k('Badge').innerHTML='<b>'+LT_EMO[gl]+' '+C.head+' · 일진 등급 '+grade+' '+JG_GNAME[grade]+'</b><span class="jgbt">오늘은 매화역수 일진 등급이 <strong>'+JG_GNAME[grade]+'('+grade+')</strong>입니다. '+esc(JG_GWHY[grade])+'<br>→ <strong>[정합 '+J.rec+' · '+esc(m.title)+']</strong> 부적을 처방합니다. '+esc(String(m.desc).replace(/\[핵심\]\s*/,''))+'</span>';}
  else $k('Badge').innerHTML='<b>'+LT_EMO[light]+' '+C.head+' · '+C.word[light]+'</b>'+esc(C.badge[light]);
  $k('Sum').value=J.S;$k('Lang').textContent=J.mode==='hanja'?'한글로 보기':'한문 보기';$k('Theme').textContent=J.theme==='ink'?'금빛으로':'먹색으로';
  $k('Sum').onchange=()=>{J.S=+$k('Sum').value;jgDraw(k);};
