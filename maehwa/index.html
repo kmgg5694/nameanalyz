@@ -408,6 +408,10 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .jgg-tag.rec{background:#2e7d32;color:#fff}.jgg-tag.cur{background:#1e2a4a;color:#fff}.jgg-tag.core{background:#c9a227;color:#3a2a05}
 .jgg-d{font-size:15px;line-height:1.6;margin:6px 0}
 .jgg-pick{font-size:15px;padding:6px 12px}
+
+.jgwallhow{margin:10px 0 6px;padding:12px 14px;border:1px solid #e6d39a;border-radius:12px;background:#fff8e1;font-size:16px;line-height:1.6}
+.jgwallhow ol{margin:6px 0 6px 20px;padding:0}
+.jgwallhow span{display:block;color:#6b5a2a;font-size:14px}
 </style>
 </head>
 <body>
@@ -1858,6 +1862,7 @@ function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=J
  '<div class="jgmsg" id="'+id('Msg')+'"></div><button type="button" class="btn sub jgzoombtn" id="'+id('Zoom')+'">🔍 부적 크게 보기 (위아래로 밀어서 보기)</button><div class="jgplate jg-keep" id="'+id('Plate')+'" title="누르면 크게 보입니다"></div><div class="jgmean" id="'+id('Mean')+'"></div>'+
  (k==='day'
   ?'<div class="jgbtns jgbtns2"><button type="button" class="btn" id="'+id('Wall')+'">📱 오늘의 일운 바탕화면 저장</button><button type="button" class="btn" id="'+id('Png')+'">🖼️ 그림 파일 저장</button></div>'+
+   '<div class="jgwallhow"><b>📱 바탕화면에 까는 법</b><ol><li>위 <b>[📱 오늘의 일운 바탕화면 저장]</b>을 누릅니다.</li><li><b>갤러리(사진)</b> → <b>다운로드</b> 앨범에서 부적 그림을 엽니다.</li><li>오른쪽 <b>⋮</b> → <b>배경화면으로 설정</b> → <b>잠금화면</b>(권장)을 고릅니다.</li></ol><span>아이콘에 가린 숫자는 갤러리에서 두 손가락으로 키워 보거나, 위 [🔍 부적 크게 보기]로 확인하세요.</span></div>'+
    '<div class="hint">스마트폰 바탕화면에 설정하거나 그림 파일로 저장해 오늘 하루 기운을 다지세요. (이용료 '+esc(PAY_PRICE)+')</div></section>'
   :'<div class="jgbtns"><button type="button" class="btn jgwallbtn" id="'+id('Wall')+'">🔒 스마트폰 배경화면 저장</button><button type="button" class="btn" id="'+id('Prn')+'">🔒 A4 인쇄하기</button><button type="button" class="btn sub" id="'+id('Png')+'">🔒 그림 파일 저장</button></div>'+
    '<div class="hint">'+(C.hint?C.hint+'<br>':'')+'부적 미리보기는 무료입니다. 배경화면·그림 파일 저장과 A4 인쇄는 결제 후 인증 코드로 열립니다. (이용료 '+esc(PAY_PRICE)+')</div></section>');}
