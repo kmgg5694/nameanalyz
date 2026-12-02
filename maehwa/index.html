@@ -1980,7 +1980,7 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
   '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'② ':'① ')+'계좌이체 / 카카오페이 송금</b></p>'+
   '<div class="jgacct"><div class="jgacct-t">'+esc(BANK_ACCOUNT_INFO).replace(/\n/g,'<br>')+'</div>'+(acct?'<input class="jgacctnum" id="jgAcctNum" readonly value="'+acct+'"><button type="button" class="btn sub" id="jgCopyAcct">계좌번호 복사</button><div class="hint">은행 앱 받는 계좌번호 칸에 붙여넣으세요. 복사가 안 되면 위 숫자를 길게 눌러 복사하세요.</div>':'')+'</div>'+
   '<p class="jgstep2">입금하신 뒤 아래 버튼으로 <b>입금자 이름</b>을 보내 주시면, 확인 후 <b>인증 코드</b>를 보내 드립니다.</p>'+chat+
-  '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'③ 자동으로 안 열렸을 때만: 영수증의 주문번호를 넣어 주세요. (영수증을 못 찾으시면 010-5694-7817)':'② 받으신 인증 코드를 넣어 주세요.')+'</b></p>'+
+  '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'③ 자동으로 안 열렸을 때만: 영수증의 주문번호를 넣어 주세요. 같은 휴대폰으로 매화역수를 다시 열면 결제가 자동으로 확인됩니다.':'② 받으신 인증 코드를 넣어 주세요.')+'</b></p>'+
   '<input id="jgCode" autocomplete="off" inputmode="numeric" placeholder="'+(PAYMENT_LINK_URL?'주문번호 또는 인증 코드':'인증 코드')+'"><div class="am" id="jgAM"></div><button type="button" class="btn" id="jgOk">🔓 잠금 해제</button>'+
   '<div class="hint" style="margin-top:8px">한 번 잠금을 풀면 오늘 하루 이 휴대폰에서 바탕화면·그림 파일 저장을 바로 쓰실 수 있습니다.<br>문의 '+esc(PAY_TEL)+' · '+esc(BIZ_INFO)+'</div></div>');
  if($('jgCopyAcct'))$('jgCopyAcct').onclick=()=>{const el=$('jgAcctNum');let ok=false;
@@ -2090,6 +2090,17 @@ function jgReturnFromPay(){if(!JG_PAID_RETURN)return;
    chk();}
   else if(tries>50)clearInterval(wait);},200);}
 window.addEventListener('load',()=>setTimeout(jgReturnFromPay,700));
+/* 결제는 했는데 매화역수로 못 돌아온 경우: 다음에 같은 휴대폰으로 열면 창구에 자동 확인 → 그 사람 부적을 엶 (창구 연결 시) */
+function jgRecoverPaid(){if(!JG_VERIFY||JG_PAID_RETURN)return;let t='',sv=null;
+ try{t=localStorage.getItem('jg_tok')||'';sv=jgResumeData();}catch(e){}
+ if(!t||!sv)return;
+ jgVerify('tok='+encodeURIComponent(t),res=>{if(!res)return;
+  const f=sv.f||{};JG_FIELDS.forEach(id=>{if($(id)&&f[id]!=null)$(id).value=f[id];});if($('iTU'))$('iTU').checked=!!f.iTU;
+  if(!f.iName||!$('go'))return;jgUnlockToday();$('go').click();
+  let n=0;const iv=setInterval(()=>{n++;const c=$('jgdayCard');if(c&&JG.day.st){clearInterval(iv);jgShowCard(true);jgLockAll();
+   $('jgdayMsg').innerHTML='<b style="color:#2e7d32;font-size:17px">✅ 결제가 확인되어 부적을 열었습니다. 아래 [📱 오늘의 일운 바탕화면 저장]을 누르세요.</b>';c.scrollIntoView({behavior:'smooth',block:'start'});}
+   else if(n>50)clearInterval(iv);},200);});}
+window.addEventListener('load',()=>setTimeout(jgRecoverPaid,900));
 /* 카카오톡 등 앱 안 화면 → 크롬으로 옮겨 열기 (결제 후 매화역수로 돌아오도록) */
 function jgOpenExternal(url){const ua=navigator.userAgent||'';
  if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return true;}
