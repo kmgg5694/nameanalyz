@@ -1816,9 +1816,9 @@ function todayIntro(P,D){const NC=NUM_CHAR[P.base]||{t:'',d:['']},ni=NUM_INFO[D.
  const ef=sgn>0?'오늘은 이 기운이 <b>좋게</b> 작용합니다: '+ni.good:sgn<0?'오늘은 이 기운이 <b>어긋나게</b> 작용합니다: '+ni.bad:'좋게 작용하면 '+ni.good+' 어긋나면 '+ni.bad;
  const gw=gi.t.replace(/\(.*\)/,'');
  return '<div class="tintro" style="text-align:left;font-size:15px;line-height:1.65;margin:6px 0 10px">'+
- '<p style="margin:0 0 8px"><b>① '+esc(P.name)+' 님의 평생기본수는 '+P.base+'</b> <span class="hj">('+NC.t+')</span><br><small style="color:var(--sub)">음력 생월 '+P.lun.m+' + 생일 '+P.lun.d+' + 1 = '+bs+(bs!==P.base?' → '+P.base:'')+'</small><br>'+NC.d[0]+'</p>'+
- '<p style="margin:0 0 8px"><b>② 오늘의 일진주도수는 '+D.lead+'</b> <span class="hj">('+numWord(D.lead,D.age)+')</span> — '+ni.r+'의 수<br><small style="color:var(--sub)">오늘 음력 '+D.lun.m+'월 '+D.lun.d+'일 → '+D.lun.m+' + '+D.lun.d+' = '+ds+(ds!==D.lead?' → '+D.lead:'')+' (9를 넘으면 9로 나눈 나머지, 0은 9)</small><br>'+ef+'</p>'+
- '<p style="margin:0 0 8px"><b>③ 기본수 '+P.base+'과 주도수 '+D.lead+'이 만나는 81포국도 '+P.base+D.lead+'번은 <span class="tg c'+D.grade+'">'+D.grade+'</span> 등급입니다.</b><br>그래서 오늘 전체 운세는 <b>「'+(LANG==='hangul'?gw:gi.t)+'」</b>입니다.</p></div>';}
+ '<p style="margin:0 0 8px"><b>① '+esc(P.name)+' 님의 평생기본수는 '+P.base+'입니다.</b> <span class="hj tskip">('+NC.t+')</span><span class="tskip" style="display:block;font-size:13px;color:var(--sub)">음력 생월 '+P.lun.m+' + 생일 '+P.lun.d+' + 1 = '+bs+(bs!==P.base?' → '+P.base:'')+'</span><span style="display:block">'+NC.d[0]+'</span></p>'+
+ '<p style="margin:0 0 8px"><b>② 오늘의 일진주도수는 '+D.lead+'입니다.</b> <span class="hj tskip">('+numWord(D.lead,D.age)+')</span> '+ni.r.replace(/·/g,', ')+'의 수입니다.<span class="tskip" style="display:block;font-size:13px;color:var(--sub)">오늘 음력 '+D.lun.m+'월 '+D.lun.d+'일 → '+D.lun.m+' + '+D.lun.d+' = '+ds+(ds!==D.lead?' → '+D.lead:'')+' (9를 넘으면 9로 나눈 나머지, 0은 9)</span><span style="display:block">'+ef+'</span></p>'+
+ '<p style="margin:0 0 8px"><b>③ 기본수 '+P.base+'과 주도수 '+D.lead+'이 만나는 81포국도 '+P.base+D.lead+'번은 <span class="tg c'+D.grade+'">'+D.grade+'</span> 등급입니다.</b> 그래서 오늘 전체 운세는 <b>「'+(LANG==='hangul'?gw:gi.t)+'」</b>입니다.</p></div>';}
 function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};const cb=hourBranch(n.getHours(),n.getMinutes());
  const D=applyTeach(buildDay(P,q,cb),P,false);const rel=relPlain(D.dI);const s=gradeS(D.grade)+sgn(rel.sc);
  const title='오늘의 일진 — 양력 '+q.y+'.'+q.m+'.'+q.d+' (음력 '+D.lun.m+'.'+D.lun.d+') '+gzK(D.dI)+'일';
@@ -2449,7 +2449,7 @@ function ttsClean(s){return toHangul(s).replace(/\n+/g,'\u0001').replace(/⚠️
 function ttsChunks(root){const C=root.cloneNode(true);
  C.querySelectorAll('.sbig .lt,.qrt>.lt').forEach(e=>e.remove());
  C.querySelectorAll('.lt').forEach(e=>{const w=e.classList.contains('G')?'좋음':e.classList.contains('R')?'조심':'보통';e.replaceWith(' '+w+' ');});
- C.querySelectorAll('.lockwrap,.etabs,.enav button,#e0,.cta,.dgrid,.hint,details>summary,button.ageb small,script,style').forEach(e=>e.remove());
+ C.querySelectorAll('.tskip,.lockwrap,.etabs,.enav button,#e0,.cta,.dgrid,.hint,details>summary,button.ageb small,script,style').forEach(e=>e.remove());
  C.querySelectorAll('p,div,li').forEach(e=>e.insertAdjacentText('beforebegin','\n'));
  const out=[];
  C.querySelectorAll('h2,.sbig,p,.eb>div,.qrt,.okli,.ngli,.warnli,li,.ettl,.mbtn,.hbtn,.ageb,.gdesc,.rw,.big-sum').forEach(e=>{if(e.closest('.qrt')&&!e.classList.contains('qrt'))return;const t=ttsClean(e.innerText||e.textContent);if(t)out.push(t);});
