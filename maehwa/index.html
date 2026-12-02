@@ -1911,7 +1911,7 @@ function jgDraw(k){const J=JG[k],$k=x=>$('jg'+k+x);const B=jgBirth();const T=jgT
 function jgLock(k){const $k=x=>$('jg'+k+x),pl=$k('Plate');if(!pl)return;const L=!jgAuthed();
  pl.classList.toggle('jglocked',L);const old=pl.querySelector('.jglockov');if(old)old.remove();
  if(L){const d=document.createElement('div');d.className='jglockov';
-  d.innerHTML='<b>🔒 미리보기<br>결제('+esc(PAY_PRICE)+') 후 선명한 부적이 열립니다</b><button type="button" class="btn">💳 결제하고 부적 열기</button>';
+  d.innerHTML='<b>🔒 미리보기<br>결제('+esc(PAY_PRICE)+') 후 선명한 부적이 열립니다</b><button type="button" class="btn">💳 결제하고 부적 열기</button><div style="margin-top:8px;font-size:15px;font-weight:700;color:#b22222;background:#fff;border-radius:8px;padding:6px 8px">※ 결제 창이 바로 안 열리면 이 버튼을 <u>한 번 더</u> 눌러 주세요.</div>';
   d.querySelector('button').onclick=e=>{e.stopPropagation();jgAuth(k,()=>{});};pl.appendChild(d);}
  if($k('Zoom'))$k('Zoom').textContent=L?'🔒 부적 크게 보기 (결제 후)':'🔍 부적 크게 보기 (위아래로 밀어서 보기)';
  const dt=$k('Mean')&&$k('Mean').querySelector('details');if(dt)dt.style.display=L?'none':'';}
@@ -1998,7 +1998,7 @@ function jgAuth(k,fn){if(!JG[k].st){$('jg'+k+'Msg').textContent='먼저 이름�
  const chat=KAKAO_CHAT_URL?'<a class="btn jgkakao" href="'+esc(KAKAO_CHAT_URL)+'" target="_blank" rel="noopener">💬 카카오톡으로 입금 확인 및 코드 받기</a>'
   :'<a class="btn jgkakao" href="sms:'+tel+'?body='+encodeURIComponent('[지수귀문도] 입금했습니다. 입금자명: ')+'">💬 문자로 입금 확인 및 코드 받기 ('+esc(PAY_TEL)+')</a>';
  openM('🐢 지수귀문도 저장 (이용료 '+esc(PAY_PRICE)+')','<div class="authf jgpay">'+
-  (PAYMENT_LINK_URL?'<p class="jgstep"><b>① 카드·간편결제</b></p><a class="btn jgcardpay" id="jgCardPay" href="'+esc(PAYMENT_LINK_URL)+'">💳 카드·간편결제 링크 바로가기</a><div class="hint">결제가 끝나면 매화역수로 자동으로 돌아와 부적이 열립니다. <b>혹시 몰라 영수증 화면(주문번호)을 캡처해 두세요.</b> 영수증 아래 <b>[확인]</b>을 누르면 돌아옵니다. 매화역수로 돌아와 바로 바탕화면에 저장됩니다.</div>':'')+
+  (PAYMENT_LINK_URL?'<p class="jgstep"><b>① 카드·간편결제</b></p><a class="btn jgcardpay" id="jgCardPay" href="'+esc(PAYMENT_LINK_URL)+'">💳 카드·간편결제 링크 바로가기</a><div style="margin:6px 0;font-size:15px;font-weight:700;color:#b22222">※ 결제 창이 바로 안 열리면 위 버튼을 한 번 더 눌러 주세요.</div><div class="hint">결제가 끝나면 매화역수로 자동으로 돌아와 부적이 열립니다. <b>혹시 몰라 영수증 화면(주문번호)을 캡처해 두세요.</b> 영수증 아래 <b>[확인]</b>을 누르면 돌아옵니다. 매화역수로 돌아와 바로 바탕화면에 저장됩니다.</div>':'')+
   '<p class="jgstep"><b>'+(PAYMENT_LINK_URL?'② ':'① ')+'계좌이체 / 카카오페이 송금</b></p>'+
   '<div class="jgacct"><div class="jgacct-t">'+esc(BANK_ACCOUNT_INFO).replace(/\n/g,'<br>')+'</div>'+(acct?'<input class="jgacctnum" id="jgAcctNum" readonly value="'+acct+'"><button type="button" class="btn sub" id="jgCopyAcct">계좌번호 복사</button><div class="hint">은행 앱 받는 계좌번호 칸에 붙여넣으세요. 복사가 안 되면 위 숫자를 길게 눌러 복사하세요.</div>':'')+'</div>'+
   '<p class="jgstep2">입금하신 뒤 아래 버튼으로 <b>입금자 이름</b>을 보내 주시면, 확인 후 <b>인증 코드</b>를 보내 드립니다.</p>'+chat+
