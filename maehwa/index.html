@@ -412,6 +412,9 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .jgwallhow{margin:10px 0 6px;padding:12px 14px;border:1px solid #e6d39a;border-radius:12px;background:#fff8e1;font-size:16px;line-height:1.6}
 .jgwallhow ol{margin:6px 0 6px 20px;padding:0}
 .jgwallhow span{display:block;color:#6b5a2a;font-size:14px}
+
+.jgbadge .jgbt{display:block}
+.jgbadge .jgbt strong{display:inline;font-weight:800}
 </style>
 </head>
 <body>
@@ -649,7 +652,7 @@ function make(o){
   if(!(M>=1&&M<=12&&D>=1&&D<=31))return {error:'생월·생일을 바르게 입력하세요.'};
   if(!(S>=77&&S<=109))return {error:'정합수는 77~109 사이에서 고르세요.'};
   var nz=normalize(M,D),t0=now();
-  var r=findPlate(nz.M,nz.D,S,(year*10000+M*100+D)*131+S);
+  var r=findPlate(nz.M,nz.D,S,(year*10000+M*100+D)*131+S+((+o.seedExtra||0)*7919));
   if(!r)return {error:'이 생년월일로는 정합수 '+S+' 부근 배치가 수학적으로 매우 어렵습니다. 83~102 사이(특히 88·93·99·100)를 골라 주세요.'};
   return {name:name,year:year,M0:M,D0:D,M:nz.M,D:nz.D,S:r.S,reqS:S,board:r.board,top:r.top,bot:r.bot,
           tier:r.tier,label:r.label,steps:nz.steps,ms:Math.round(now()-t0)};
@@ -1813,11 +1816,11 @@ function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear
  const title='오늘의 일진 — 양력 '+q.y+'.'+q.m+'.'+q.d+' (음력 '+D.lun.m+'.'+D.lun.d+') '+gzK(D.dI)+'일';
  const body='<section class="card"><h2>오늘 총평</h2><div class="sbig">'+lt(s)+LT_WORD[lightOf(s)]+'</div><div class="stxt">'+esc(GRADE_INFO[D.grade].d.replace(/칸별 길흉을 보고 /,'시간대별 신호등을 보고 '))+adjNote(D.grade,s,'이날')+'</div><div class="eb"><div class="et">이날 '+gzK(D.dI)+'과 나의 궁합</div>'+rel.html+'</div></section>'
   +ilJinTbl(D)+'<section class="card"><h2>오늘 시간별 운세 (두 시간마다)</h2><div class="mgrid">'+D.cells.map((c,i)=>{const b=(i+2)%12;const sc=cellScore(D,i);const now=b===cb;return '<div class="hbtn"'+(now?' style="border-color:var(--navy);border-width:3px;background:#fff8e1"':'')+'>'+(now?'<b style="display:block;font-size:12px;color:var(--navy)">지금</b>':'')+bTime(b).replace('~','<br>~')+lt(sc)+'<b style="display:block;font-size:14px">'+LT_WORD[lightOf(sc)]+'</b><small>'+toHangul(ZHI[b])+'시</small></div>';}).join('')+'</div><div class="hint">🟢좋음 시간에 중요한 일을, 🔴조심 시간에는 몸가짐을 조심하세요.</div></section>';
- let h='<div class="enav"><div class="ettl">'+esc(title)+'</div></div>'+body.replace('</section>',jgDayBtn(s)+'</section>')+jgHTML('day')+lockHTML();
+ let h='<div class="enav"><div class="ettl">'+esc(title)+'</div></div>'+body.replace('</section>',jgDayBtn(s,D.grade)+'</section>')+jgHTML('day')+lockHTML();
  mhShareTxt(title,body,'오늘 운');
  h+='<section class="card cta">더 자세한 풀이와 상담은<br><a href="tel:01056947817">📞 풍백테크 010-5694-7817</a></section>';
  if(typeof ttsStop==='function'&&TTS_ON)ttsStop();if(typeof plRender==='function')plRender();$('simple').innerHTML=h;applyLang($('simple'));
- jgMount(s);}
+ jgMount(s,D.grade);}
 /* ===== 결제 확인 창구(Cloudflare Worker) — 관리자 설정 JISU_VERIFY_URL 이 있으면 서버로 진짜 결제를 확인 ===== */
 const JG_VERIFY=String(window.JISU_VERIFY_URL||'').trim().replace(/\/+$/,'');
 function jgNewTok(){const a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');}
@@ -1832,6 +1835,14 @@ const JG_PAID_RETURN=/[?&]jgpaid=1(&|$)/.test(location.search);
    미리보기는 무료, 그림 파일·배경화면 저장과 A4 인쇄는 결제 후 인증 코드로 잠금 해제.
  ※ 결제 링크·계좌·카카오톡·인증 코드는 파일 맨 위 '관리자 설정'에서 바꿉니다. */
 const JG_SUM={R:88,G:99,Y:93};
+/* 매화역수 일진 등급별 정합수 처방 (AA 대길·A 길·B 보통·C 흉·CC 대흉) */
+const JG_GSUM={AA:100,A:99,B:93,C:88,CC:85};
+const JG_GNAME={AA:'대길',A:'길',B:'보통',C:'흉',CC:'대흉'};
+const JG_GWHY={AA:'모든 기운이 활짝 열린 날이니, 부족함 없이 꽉 차는 완성의 수로 큰 성취를 마무리합니다.',
+ A:'상승 기운이 들어온 날이니, 주역 최고 양수의 중첩으로 성취 기운을 최고조로 끌어올립니다.',
+ B:'좋고 나쁨이 섞인 고른 날이니, 최석정 원전의 표준수로 오행의 균형을 맞춥니다.',
+ C:'기운이 약해지는 날이니, 팔괘를 겹친 방어수로 액운을 막고 기운을 단단히 받칩니다.',
+ CC:'기운이 크게 흔들리는 날이니, 중심을 잡아 주는 수로 무리한 변동을 막고 몸과 마음을 지킵니다.'};
 const JG_CFG={
  day:{title:'오늘의 일운 맞춤 지수귀문도 부적 받기',word:{R:'주의일',G:'상승일',Y:'평운'},head:'오늘 일운 처방',
   badge:{R:'오늘 일운에 주의가 필요한 기운이 보입니다. 액운을 막고 기운을 단단히 지키는 [정합 88 일운 방어 부적]을 권장합니다.',
@@ -1852,7 +1863,7 @@ function jgMonthLight(P){try{const n=new Date();const L=solarToLunar(n.getFullYe
 function jgBirth(){return {name:$('iName').value.trim(),year:+$('iY').value,month:+$('iM').value,day:+$('iD').value};}
 function jgToday(){const n=new Date();return {y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};}
 /* 오늘 총평 칸의 연결 버튼 */
-function jgDayBtn(s){const S=JG_SUM[lightOf(s)];
+function jgDayBtn(s,g){const S=(g&&JG_GSUM[g])||JG_SUM[lightOf(s)];
  return '<button type="button" class="btn jgday">🐢 오늘의 일운 맞춤 지수귀문도 부적 받기 (정합 '+S+')</button>';}
 function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=JISU.DICT.sumMeanings[s];o+='<option value="'+s+'">'+s+(m?' · '+esc(m.title):'')+'</option>';}
  const id=x=>'jg'+k+x;
@@ -1867,8 +1878,8 @@ function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=J
   :'<div class="jgbtns"><button type="button" class="btn jgwallbtn" id="'+id('Wall')+'">🔒 스마트폰 배경화면 저장</button><button type="button" class="btn" id="'+id('Prn')+'">🔒 A4 인쇄하기</button><button type="button" class="btn sub" id="'+id('Png')+'">🔒 그림 파일 저장</button></div>'+
    '<div class="hint">'+(C.hint?C.hint+'<br>':'')+'부적 미리보기는 무료입니다. 배경화면·그림 파일 저장과 A4 인쇄는 결제 후 인증 코드로 열립니다. (이용료 '+esc(PAY_PRICE)+')</div></section>');}
 function jgOpt(k){const J=JG[k];return {theme:J.theme,textMode:J.mode,rxDate:k==='day'?jgToday():null};}
-function jgDraw(k){const J=JG[k],$k=x=>$('jg'+k+x);const B=jgBirth();const key=[B.name,B.year,B.month,B.day,J.S].join('|');
- if(key!==J.key){J.key=key;const r=JISU.make(Object.assign({S:J.S},B));
+function jgDraw(k){const J=JG[k],$k=x=>$('jg'+k+x);const B=jgBirth();const T=jgToday(),ymd=k==='day'?T.y*10000+T.m*100+T.d:0;const key=[B.name,B.year,B.month,B.day,J.S,ymd].join('|');
+ if(key!==J.key){J.key=key;const r=JISU.make(Object.assign({S:J.S,seedExtra:ymd},B));
   if(r.error){J.st=null;$k('Plate').innerHTML='';$k('Mean').innerHTML='';$k('Msg').textContent=r.error;return;}
   J.st=r;const n=[...r.steps];if(r.tier>1)n.push(r.label+' 적용');$k('Msg').textContent=n.length?'자동 보정: '+n.join(' / '):'';}
  if(!J.st)return;
@@ -1886,10 +1897,12 @@ function jgLock(k){const $k=x=>$('jg'+k+x),pl=$k('Plate');if(!pl)return;const L=
  const dt=$k('Mean')&&$k('Mean').querySelector('details');if(dt)dt.style.display=L?'none':'';}
 function jgLockAll(){Object.keys(JG).forEach(k=>{if(JG[k]&&JG[k].st)jgLock(k);});}
 function jgFile(k,wall){const J=JG[k];let f=JISU.fileName(J.st);if(k==='day'){const t=jgToday();f=f.replace('.png','_일운'+t.y+String(t.m).padStart(2,'0')+String(t.d).padStart(2,'0')+'.png');}return wall?f.replace('.png','_배경화면.png'):f;}
-function jgMountOne(k,light){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);if(!$k('Card'))return;
- const B=jgBirth();const who=[B.name,B.year,B.month,B.day,light,k==='day'?jgToday().d:''].join('|');
- J.light=light;if(J.who!==who){J.who=who;J.S=JG_SUM[light];}
- $k('Badge').className='jgbadge '+light;$k('Badge').innerHTML='<b>'+LT_EMO[light]+' '+C.head+' · '+C.word[light]+'</b>'+esc(C.badge[light]);
+function jgMountOne(k,light,grade){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);if(!$k('Card'))return;
+ const B=jgBirth();const who=[B.name,B.year,B.month,B.day,light,grade||'',k==='day'?jgToday().d:''].join('|');
+ J.light=light;J.grade=grade||'';J.rec=(grade&&JG_GSUM[grade])||JG_SUM[light];if(J.who!==who){J.who=who;J.S=J.rec;}
+ $k('Badge').className='jgbadge '+light;if(grade&&JG_GSUM[grade]){const m=(JISU.DICT.sumMeanings||{})[J.rec]||{title:'',desc:''};
+  $k('Badge').innerHTML='<b>'+LT_EMO[light]+' '+C.head+' · 일진 등급 '+grade+' '+JG_GNAME[grade]+'</b><span class="jgbt">오늘은 매화역수 일진 등급이 <strong>'+JG_GNAME[grade]+'('+grade+')</strong>입니다. '+esc(JG_GWHY[grade])+'<br>→ <strong>[정합 '+J.rec+' · '+esc(m.title)+']</strong> 부적을 처방합니다. '+esc(String(m.desc).replace(/\[핵심\]\s*/,''))+'</span>';}
+ else $k('Badge').innerHTML='<b>'+LT_EMO[light]+' '+C.head+' · '+C.word[light]+'</b>'+esc(C.badge[light]);
  $k('Sum').value=J.S;$k('Lang').textContent=J.mode==='hanja'?'한글로 보기':'한문 보기';$k('Theme').textContent=J.theme==='ink'?'금빛으로':'먹색으로';
  $k('Sum').onchange=()=>{J.S=+$k('Sum').value;jgDraw(k);};
  $k('Lang').onclick=()=>{J.mode=J.mode==='hanja'?'hangul':'hanja';$k('Lang').textContent=J.mode==='hanja'?'한글로 보기':'한문 보기';jgDraw(k);};
@@ -1901,8 +1914,8 @@ function jgMountOne(k,light){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);if(!$k(
  $k('Zoom').onclick=()=>jgZoom(k);$k('Plate').onclick=()=>jgZoom(k);
  if($k('Prn'))$k('Prn').onclick=()=>jgAuth(k,()=>jgPrint(k));
  jgDraw(k);}
-function jgMount(dayScore){
- jgMountOne('day',lightOf(dayScore));
+function jgMount(dayScore,grade){
+ jgMountOne('day',lightOf(dayScore),grade);
  $('simple').querySelectorAll('.jgday').forEach(b=>b.onclick=()=>{jgShowCard();});
  if(jgAuthed())jgShowCard(true);}
 /* 부적 크게 보기: 화면 가득 크게 띄우고 손가락으로 위아래·좌우로 밀어서 봄, ＋/－ 단추로 크기 조절 */
@@ -1925,7 +1938,7 @@ function jgZoom(k){if(!jgAuthed()){jgAuth(k,()=>jgZoom(k));return;}const src=$('
 function jgZoomClose(){const ov=$('jgZoomOv');if(ov){ov.remove();document.body.style.overflow='';}}
 window.addEventListener('popstate',()=>{if($('jgZoomOv'))jgZoomClose();});
 /* 도식 안내: 정합수 77~109 뜻을 보고 골라서 바로 바꿈 */
-function jgGuide(k){const J=JG[k],rec=JG_SUM[J.light]||93,M=JISU.DICT.sumMeanings;let h='<div class="jgg-intro">오늘 일운에 맞춘 처방은 <b>'+rec+'</b>입니다. 주의할 날 <b>88</b>(방어) · 보통 날 <b>93</b>(표준) · 좋은 날 <b>99</b>(상승)가 기본이며, 목적에 맞는 수를 골라 [이 도식으로 바꾸기]를 누르면 부적이 바로 바뀝니다.</div>';
+function jgGuide(k){const J=JG[k],rec=J.rec||JG_SUM[J.light]||93,M=JISU.DICT.sumMeanings;let h='<div class="jgg-intro">오늘 일운에 맞춘 처방은 <b>'+rec+'</b>입니다. 매화역수 일진 등급에 따라 대길 <b>100</b> · 길 <b>99</b> · 보통 <b>93</b> · 흉 <b>88</b> · 대흉 <b>85</b>가 기본이며, 목적에 맞는 수를 골라 [이 도식으로 바꾸기]를 누르면 부적이 바로 바뀝니다.</div>';
  for(let s=77;s<=109;s++){const m=M[s]||{title:'',desc:''};const core=/\[핵심\]/.test(m.desc);
   h+='<div class="jgg-item'+(s===J.S?' on':'')+'"><div class="jgg-hd"><b class="jgg-n">'+s+'</b><span class="jgg-t">'+esc(m.title)+'</span>'+(s===rec?'<span class="jgg-tag rec">오늘 처방</span>':'')+(s===J.S?'<span class="jgg-tag cur">지금 선택</span>':'')+(core?'<span class="jgg-tag core">핵심</span>':'')+'</div>'+
    '<div class="jgg-d">'+esc(m.desc.replace(/\[핵심\]\s*/,''))+'</div>'+(s===J.S?'':'<button type="button" class="btn sub jgg-pick" data-s="'+s+'">이 도식으로 바꾸기</button>')+'</div>';}
