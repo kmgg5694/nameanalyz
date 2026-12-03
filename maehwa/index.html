@@ -765,7 +765,7 @@ function svg(st,opt){
      '<line x1="150" y1="1198" x2="850" y2="1198" stroke="'+th.frame+'" stroke-width="1"/>';
   }
   if(opt.life){var L=opt.life,rxt=String(L.prescription),cut=Math.ceil(rxt.length/2),sp=rxt.lastIndexOf(' ',cut+4);if(sp<cut-8)sp=rxt.indexOf(' ',cut);if(sp<0)sp=cut;
-    o+='<text x="500" y="'+(ml-8)+'" font-size="25" text-anchor="middle" fill="#c8102e" font-weight="800">평생기본수 '+L.base+' · 평생 처방</text>'+
+    o+='<text x="500" y="'+(ml-8)+'" font-size="25" text-anchor="middle" fill="#c8102e" font-weight="800">'+esc(L.label||('평생기본수 '+L.base+' · 평생 처방'))+'</text>'+
        '<text x="500" y="'+(ml+26)+'" font-size="23" text-anchor="middle" fill="'+th.title+'">'+esc(rxt.slice(0,sp).trim())+'</text>'+
        '<text x="500" y="'+(ml+56)+'" font-size="23" text-anchor="middle" fill="'+th.title+'">'+esc(rxt.slice(sp).trim())+'</text>';}
   if(!opt.life)o+='<text x="500" y="'+ml+'" font-size="20" text-anchor="middle" fill="'+th.line+'">중앙 상단 '+st.top+' · '+esc(nodeShort(st.top))+'　|　중앙 하단 '+st.bot+' · '+esc(nodeShort(st.bot))+'</text>';
@@ -1841,11 +1841,11 @@ function renderTaster(){const P=ST.P;const n=new Date();const q={y:n.getFullYear
  const title='오늘의 일진 — 양력 '+q.y+'.'+q.m+'.'+q.d+' (음력 '+D.lun.m+'.'+D.lun.d+') '+gzK(D.dI)+'일';
  const body='<section class="card"><h2>오늘 총평</h2><div class="sbig">'+lt(s)+LT_WORD[lightOf(s)]+'</div><div class="stxt">'+todayIntro(P,D)+esc(GRADE_INFO[D.grade].d.replace(/칸별 길흉을 보고 /,'시간대별 신호등을 보고 '))+adjNote(D.grade,s,'이날')+'</div><div class="eb"><div class="et">이날 '+gzK(D.dI)+'과 나의 궁합</div>'+rel.html+'</div></section>'
   +ilJinTbl(D)+pgkCard(D)+'<section class="card"><h2>오늘 시간별 운세 (두 시간마다)</h2><p style="margin:0 0 8px">시간별 운세는 아래 표의 길, 평, 흉 신호등으로 보세요.</p><div class="mgrid">'+D.cells.map((c,i)=>{const b=(i+2)%12;const sc=cellScore(D,i);const now=b===cb;return '<div class="hbtn"'+(now?' style="border-color:var(--navy);border-width:3px;background:#fff8e1"':'')+'>'+(now?'<b style="display:block;font-size:12px;color:var(--navy)">지금</b>':'')+bTime(b).replace('~','<br>~')+lt(sc)+'<b style="display:block;font-size:14px">'+({G:'길',Y:'평',R:'흉'})[lightOf(sc)]+'</b><small>'+toHangul(ZHI[b])+'시</small></div>';}).join('')+'</div><div class="hint">🟢길 · 🟡평 · 🔴흉 — 길한 시간에 중요한 일을, 흉한 시간에는 몸가짐을 조심하세요.</div></section>';
- let h='<div class="enav"><div class="ettl">'+esc(title)+'</div></div>'+body.replace('</section>',jgDayBtn(s,D.grade)+'</section>')+jgHTML('day')+(MH_ADMIN?jgHTML('life'):'');
+ let h='<div class="enav"><div class="ettl">'+esc(title)+'</div></div>'+body.replace('</section>',jgDayBtn(s,D.grade)+'</section>')+jgHTML('day')+(MH_ADMIN?jgHTML('life')+jgHTML('year'):'');
  mhShareTxt(title,body,'오늘 운');
  h+='<section class="card cta"><a href="tel:01056947817">📞 풍백테크 010-5694-7817</a></section>';
  if(typeof ttsStop==='function'&&TTS_ON)ttsStop();if(typeof plRender==='function')plRender();$('simple').innerHTML=h;applyLang($('simple'));
- $('simple').querySelectorAll('.ecell').forEach(b=>b.onclick=()=>easyCell(D,'day',+b.dataset.i));jgMount(s,D.grade);if(MH_ADMIN)jgMountLife(P.base);}
+ $('simple').querySelectorAll('.ecell').forEach(b=>b.onclick=()=>easyCell(D,'day',+b.dataset.i));jgMount(s,D.grade);if(MH_ADMIN){jgMountLife(P.base);const _ly=solarToLunar(n.getFullYear(),n.getMonth()+1,n.getDate()).y;jgMountYear(buildYear(P,_ly,null).lead,_ly);}}
 /* ===== 결제 확인 창구(Cloudflare Worker) — 관리자 설정 JISU_VERIFY_URL 이 있으면 서버로 진짜 결제를 확인 ===== */
 const JG_VERIFY=String(window.JISU_VERIFY_URL||'').trim().replace(/\/+$/,'');
 function jgNewTok(){const a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');}
@@ -1891,7 +1891,10 @@ const LIFETIME_JISU_MAP={
  8:{S:108,g:'길',titleKo:'만사형통 재왕부',titleHanja:'萬事亨通 財王符',prescription:'백팔 원만의 대길수로 재물의 창고를 가득 채워 마르지 않는 부의 기운을 키운다.'},
  9:{S:105,g:'길',titleKo:'문창성취 대길부',titleHanja:'文昌成就 大吉符',prescription:'밝은 지혜와 문서의 기운을 하나로 모아 계약과 학문·성취의 결실을 크게 키운다.'}};
 JG_CFG.life={title:'평생 지수귀문도 (전문가용)',word:{},head:'평생 처방',badge:{},hint:'평생 한 번 만들어 A4로 인쇄·코팅해 벽에 걸어 두는 부적입니다. 날짜가 들어가지 않아 해가 바뀌어도 그대로 씁니다.'};
-const JG={life:{S:null,key:'',who:'',theme:'gold',mode:'hangul',st:null,light:'Y'},day:{S:null,key:'',who:'',theme:'gold',mode:'hangul',st:null,light:'Y'},month:{S:null,key:'',who:'',theme:'gold',mode:'hangul',st:null,light:'Y'}};
+JG_CFG.year={title:'올해의 세운 지수귀문도 (전문가용)',word:{},head:'올 한 해 처방',badge:{},hint:'올해의 주도수(세운수)로 만든 한 해 부적입니다. 해가 바뀌면 새로 뽑아 바꿔 거세요.'};
+function jgSuriLabel(k,J){const hj=J.mode==='hanja';return k==='year'?(hj?J.yr+'年 歲運主導數 '+J.base+' · 一年處方':J.yr+'년 세운 주도수 '+J.base+' · 올 한 해 처방'):(hj?'平生基本數 '+J.base+' · 平生處方':'평생기본수 '+J.base+' · 평생 처방');}
+function jgSuriRx(k,M){return k==='year'?'올 한 해, '+M.prescription:M.prescription;}
+const JG={year:{S:null,key:'',who:'',theme:'gold',mode:'hangul',st:null,light:'Y'},life:{S:null,key:'',who:'',theme:'gold',mode:'hangul',st:null,light:'Y'},day:{S:null,key:'',who:'',theme:'gold',mode:'hangul',st:null,light:'Y'},month:{S:null,key:'',who:'',theme:'gold',mode:'hangul',st:null,light:'Y'}};
 /* 이번 달 길흉만 판별 (상세 내용은 화면에 내지 않음) */
 function jgMonthLight(P){try{const n=new Date();const L=solarToLunar(n.getFullYear(),n.getMonth()+1,n.getDate());
  const Y=applyTeach(buildYear(P,L.y,L.m),P,false);const i=L.m-1;const rel=relPlain(Y.cells[i].gzI);
@@ -1913,8 +1916,8 @@ function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=J
    '<div class="hint">스마트폰 바탕화면에 설정하거나 그림 파일로 저장해 오늘 하루 기운을 다지세요. (이용료 '+esc(PAY_PRICE)+')</div></section>'
   :'<div class="jgbtns"><button type="button" class="btn jgwallbtn" id="'+id('Wall')+'">🔒 스마트폰 배경화면 저장</button><button type="button" class="btn" id="'+id('Prn')+'">🔒 A4 인쇄하기</button><button type="button" class="btn sub" id="'+id('Png')+'">🔒 그림 파일 저장</button></div>'+
    '<div class="hint">'+(C.hint?C.hint+'<br>':'')+'부적 미리보기는 무료입니다. 배경화면·그림 파일 저장과 A4 인쇄는 결제 후 인증 코드로 열립니다. (이용료 '+esc(PAY_PRICE)+')</div></section>');}
-function jgOpt(k){const J=JG[k];const o={theme:J.theme,textMode:J.mode,rxDate:k==='day'?jgToday():null};if(k==='life'&&J.base&&LIFETIME_JISU_MAP[J.base]&&J.S===LIFETIME_JISU_MAP[J.base].S)o.life=Object.assign({base:J.base},LIFETIME_JISU_MAP[J.base]);return o;}
-function jgDraw(k){const J=JG[k],$k=x=>$('jg'+k+x);const B=jgBirth();const T=jgToday(),ymd=k==='day'?T.y*10000+T.m*100+T.d:0;const key=[B.name,B.year,B.month,B.day,J.S,ymd].join('|');
+function jgOpt(k){const J=JG[k];const o={theme:J.theme,textMode:J.mode,rxDate:k==='day'?jgToday():null};if((k==='life'||k==='year')&&J.base&&LIFETIME_JISU_MAP[J.base]&&J.S===LIFETIME_JISU_MAP[J.base].S){const M=LIFETIME_JISU_MAP[J.base];o.life=Object.assign({base:J.base},M,{label:jgSuriLabel(k,J),prescription:jgSuriRx(k,M)});}return o;}
+function jgDraw(k){const J=JG[k],$k=x=>$('jg'+k+x);const B=jgBirth();const T=jgToday(),ymd=k==='day'?T.y*10000+T.m*100+T.d:(k==='year'?(+J.yr||0):0);const key=[B.name,B.year,B.month,B.day,J.S,ymd].join('|');
  if(key!==J.key){J.key=key;const r=JISU.make(Object.assign({S:J.S,seedExtra:ymd},B));
   if(r.error){J.st=null;$k('Plate').innerHTML='';$k('Mean').innerHTML='';$k('Msg').textContent=r.error;return;}
   J.st=r;const n=[...r.steps];if(r.tier>1)n.push(r.label+' 적용');$k('Msg').textContent=n.length?'자동 보정: '+n.join(' / '):'';}
@@ -1932,7 +1935,7 @@ function jgLock(k){const $k=x=>$('jg'+k+x),pl=$k('Plate');if(!pl)return;const L=
  if($k('Zoom'))$k('Zoom').textContent=L?'🔒 부적 크게 보기 (결제 후)':'🔍 부적 크게 보기 (위아래로 밀어서 보기)';
  const dt=$k('Mean')&&$k('Mean').querySelector('details');if(dt)dt.style.display=L?'none':'';}
 function jgLockAll(){Object.keys(JG).forEach(k=>{if(JG[k]&&JG[k].st)jgLock(k);});}
-function jgFile(k,wall){const J=JG[k];let f=JISU.fileName(J.st);if(k==='day'){const t=jgToday();f=f.replace('.png','_일운'+t.y+String(t.m).padStart(2,'0')+String(t.d).padStart(2,'0')+'.png');}if(k==='life')f=f.replace('.png','_평생부적.png');return wall?f.replace('.png','_배경화면.png'):f;}
+function jgFile(k,wall){const J=JG[k];let f=JISU.fileName(J.st);if(k==='day'){const t=jgToday();f=f.replace('.png','_일운'+t.y+String(t.m).padStart(2,'0')+String(t.d).padStart(2,'0')+'.png');}if(k==='life')f=f.replace('.png','_평생부적.png');if(k==='year')f=f.replace('.png','_'+JG.year.yr+'세운부적.png');return wall?f.replace('.png','_배경화면.png'):f;}
 function jgMountOne(k,light,grade){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);if(!$k('Card'))return;
  const B=jgBirth();const who=[B.name,B.year,B.month,B.day,light,grade||'',k==='day'?jgToday().d:''].join('|');
  J.light=light;J.grade=grade||'';J.rec=(grade&&JG_GSUM[grade])||JG_SUM[light];if(J.who!==who){J.who=who;J.S=J.rec;}
@@ -1950,13 +1953,15 @@ function jgMountOne(k,light,grade){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);i
  $k('Zoom').onclick=()=>jgZoom(k);$k('Plate').onclick=()=>jgZoom(k);
  if($k('Prn'))$k('Prn').onclick=()=>jgAuth(k,()=>jgPrint(k));
  jgDraw(k);}
-function jgMountLife(base){const k='life',J=JG[k],$k=x=>$('jglife'+x);if(!$k('Card')||!LIFETIME_JISU_MAP[base])return;const M=LIFETIME_JISU_MAP[base];
- const B=jgBirth();const who=[B.name,B.year,B.month,B.day,base].join('|');J.base=base;J.rec=M.S;if(J.who!==who){J.who=who;J.S=M.S;}
+function jgMountLife(base){jgMountSuri('life',base);}
+function jgMountYear(base,yr){JG.year.yr=yr;jgMountSuri('year',base);}
+function jgMountSuri(k,base){const J=JG[k],$k=x=>$('jg'+k+x);if(!$k('Card')||!LIFETIME_JISU_MAP[base])return;const M=LIFETIME_JISU_MAP[base];
+ const B=jgBirth();const who=[B.name,B.year,B.month,B.day,base,J.yr||''].join('|');J.base=base;J.rec=M.S;if(J.who!==who){J.who=who;J.S=M.S;}
  const gl=M.g==='길'?'G':'R';$k('Badge').className='jgbadge '+gl;
- $k('Badge').innerHTML='<b>'+LT_EMO[gl]+' 평생기본수 '+base+' ('+M.g+'수) · 정합수 '+M.S+'</b><span class="jgbt"><strong style="font-size:18px">'+esc(J.mode==='hanja'?M.titleHanja:M.titleKo)+'</strong><br>'+esc(M.prescription)+'<br>'+(M.g==='길'?'※ 길수는 기운을 키우는 처방입니다.':'※ 흉수는 기운을 지켜 주는 처방입니다.')+'</span>';
+ $k('Badge').innerHTML='<b>'+LT_EMO[gl]+' '+(k==='year'?J.yr+'년 세운 주도수 ':'평생기본수 ')+base+' ('+M.g+'수) · 정합수 '+M.S+'</b><span class="jgbt"><strong style="font-size:18px">'+esc(J.mode==='hanja'?M.titleHanja:M.titleKo)+'</strong><br>'+esc(jgSuriRx(k,M))+'<br>'+(M.g==='길'?'※ 길수는 기운을 키우는 처방입니다.':'※ 흉수는 기운을 지켜 주는 처방입니다.')+'</span>';
  $k('Sum').value=J.S;$k('Lang').textContent=J.mode==='hanja'?'한글로 보기':'한문 보기';$k('Theme').textContent=J.theme==='ink'?'금빛으로':'먹색으로';
  $k('Sum').onchange=()=>{J.S=+$k('Sum').value;jgDraw(k);};
- $k('Lang').onclick=()=>{J.mode=J.mode==='hanja'?'hangul':'hanja';jgMountLife(base);};
+ $k('Lang').onclick=()=>{J.mode=J.mode==='hanja'?'hangul':'hanja';jgMountSuri(k,base);};
  $k('Theme').onclick=()=>{J.theme=J.theme==='ink'?'gold':'ink';$k('Theme').textContent=J.theme==='ink'?'금빛으로':'먹색으로';jgDraw(k);};
  const err=()=>{$k('Msg').textContent='파일을 만들지 못했습니다. 다시 시도해 주세요.';};
  $k('Png').onclick=()=>jgAuth(k,()=>JISU.savePng($k('Plate').querySelector('svg'),jgFile(k,false),err));
