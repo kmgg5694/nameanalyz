@@ -1855,15 +1855,36 @@ function jgVerify(qs,cb){fetch(JG_VERIFY+'/check?'+qs,{cache:'no-store'}).then(r
 const JG_PAID_RETURN=/[?&]jgpaid=1(&|$)/.test(location.search);
 /* ================= 지수귀문도 연동 (맛보기 화면) =================
  ※ 년운·월운 상세 풀이는 지금처럼 잠금 유지.
-   ① 오늘의 일운 맞춤 지수귀문도(맞춤 부적): 오늘 일운 길흉 → 흉 88 · 평 93 · 길 99
+   ① 오늘의 일운 맞춤 지수귀문도(맞춤 부적): 일진 등급별 중궁수 + 낙서 구궁 9궁 자동 선택 (아래 JG_GSUM 설명)
    (월운·년운 처방 부적은 전문가·정회원 전용 — 일반용 화면에는 내지 않음)
    미리보기는 무료, 그림 파일·배경화면 저장과 A4 인쇄는 결제 후 인증 코드로 잠금 해제.
  ※ 결제 링크·계좌·카카오톡·인증 코드는 파일 맨 위 '관리자 설정'에서 바꿉니다. */
 const JG_SUM={R:88,G:99,Y:93};
 /* 매화역수 일진 등급별 정합수 처방 (AA 대길·A 길·B 보통·C 흉·CC 대흉) */
-const JG_GSUM={AA:100,A:99,B:93,C:88,CC:85};
+/* ── 일운 부적 정합수: 낙서(洛書) 구궁 9궁 자동 선택 — 2026-12-04 김만기 선생 결정 ──
+ [근거]
+  · 등급별 핵심수 다섯 개만 쓰면 같은 날 같은 등급은 누구나 같은 부적이 되고,
+    77~109 의미 사전이 쓰이지 않는다. → 생월·생일·오늘 일진으로 저절로 달라지게 한다.
+  · 나누는 수는 후보 개수(4 등)가 아니라 낙서 구궁의 9로 한다. 9로 나눈 나머지는
+    합의 자릿수를 계속 더한 수근(數根)과 같고, 나머지 0은 9궁으로 본다.
+  · 중궁(5궁)에 그 등급의 핵심 처방수를 둔다 → 5궁에 걸리면 기준표 처방이 그대로 나온다.
+  · 대길 중궁은 102(지혜 발현·명예 상승). 100으로 하면 대길 칸 96~104가
+    길 칸 95~103과 9개 중 8개가 겹쳐 등급 구분이 무너지므로 102로 정함.
+    (100 하도 만수는 계약·시험·사업 완결 '대성취 특별 처방'으로 직접 골라 쓴다)
+ [공식]
+  합 = 생월 + 보정 생일(31일→1, 생월과 같으면 +12) + 오늘 일진 순번(갑자 1 … 계해 60)
+  궁 = 합 ÷ 9 의 나머지 (0이면 9궁)
+  정합수 = 중궁수 + (궁 − 5)
+  대길 102 → 98~106 · 길 99 → 95~103 · 보통 93 → 89~97 · 흉 88 → 84~92 · 대흉 85 → 81~89
+  ※ 81·82 등 끝 쪽 수가 그 생년월일로 도판이 안 서면 엔진이 ±1·±2로 자동 보정한다. */
+const JG_GSUM={AA:102,A:99,B:93,C:88,CC:85};
+function jgGung(grade){const c=JG_GSUM[grade];if(!c)return null;const B=jgBirth(),T=jgToday();
+ if(!(B.month>=1&&B.month<=12&&B.day>=1&&B.day<=31))return {S:c,gung:5,center:c,ok:false};
+ const nz=JISU.normalize(+B.month,+B.day),di=dayIdxOfJ(jdn(T.y,T.m,T.d)),no=di+1,sum=nz.M+nz.D+no,g=sum%9||9;
+ return {S:c+(g-5),gung:g,center:c,M:nz.M,D:nz.D,gzName:gzK(di),no:no,sum:sum,ok:true};}
+function jgGungNote(G){if(!G||!G.ok)return '';return '구궁 산출: 생월 '+G.M+' + 생일 '+G.D+' + 오늘 일진 '+G.gzName+'('+G.no+') = '+G.sum+' → 9로 나눈 나머지 '+(G.sum%9)+(G.sum%9===0?'(9궁)':'')+' → <b>'+G.gung+'궁</b> → 중궁 '+G.center+(G.gung===5?' 그대로':' '+(G.gung>5?'+ ':'− ')+Math.abs(G.gung-5))+' = <b>'+G.S+'</b>';}
 const JG_GNAME={AA:'대길',A:'길',B:'보통',C:'흉',CC:'대흉'};
-const JG_GWHY={AA:'모든 기운이 활짝 열린 날이니, 부족함 없이 꽉 차는 완성의 수로 큰 성취를 마무리합니다.',
+const JG_GWHY={AA:'모든 기운이 활짝 열린 날이니, 그동안 쌓은 역량이 세상에 드러나 명예가 오르는 102를 중궁에 두고 구궁으로 처방합니다.',
  A:'상승 기운이 들어온 날이니, 주역 최고 양수의 중첩으로 성취 기운을 최고조로 끌어올립니다.',
  B:'좋고 나쁨이 섞인 고른 날이니, 최석정 원전의 표준수로 오행의 균형을 맞춥니다.',
  C:'기운이 약해지는 날이니, 팔괘를 겹친 방어수로 액운을 막고 기운을 단단히 받칩니다.',
@@ -1902,7 +1923,7 @@ function jgMonthLight(P){try{const n=new Date();const L=solarToLunar(n.getFullYe
 function jgBirth(){return {name:$('iName').value.trim(),year:+$('iY').value,month:+$('iM').value,day:+$('iD').value};}
 function jgToday(){const n=new Date();return {y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};}
 /* 오늘 총평 칸의 연결 버튼 */
-function jgDayBtn(s,g){const S=(g&&JG_GSUM[g])||JG_SUM[lightOf(s)];
+function jgDayBtn(s,g){const S=(g&&JG_GSUM[g])?jgGung(g).S:JG_SUM[lightOf(s)];
  return '<button type="button" class="btn jgday">🐢 오늘의 일운 맞춤 지수귀문도 부적 받기 (정합 '+S+')</button>';}
 function jgHTML(k){const C=JG_CFG[k];let o='';for(let s=77;s<=109;s++){const m=JISU.DICT.sumMeanings[s];o+='<option value="'+s+'">'+s+(m?' · '+esc(m.title):'')+'</option>';}
  const id=x=>'jg'+k+x;
@@ -1938,9 +1959,9 @@ function jgLockAll(){Object.keys(JG).forEach(k=>{if(JG[k]&&JG[k].st)jgLock(k);})
 function jgFile(k,wall){const J=JG[k];let f=JISU.fileName(J.st);if(k==='day'){const t=jgToday();f=f.replace('.png','_일운'+t.y+String(t.m).padStart(2,'0')+String(t.d).padStart(2,'0')+'.png');}if(k==='life')f=f.replace('.png','_평생부적.png');if(k==='year')f=f.replace('.png','_'+JG.year.yr+'세운부적.png');if(k==='month')f=f.replace('.png','_'+JG.month.ym+'월운부적.png');return wall?f.replace('.png','_배경화면.png'):f;}
 function jgMountOne(k,light,grade){const J=JG[k],C=JG_CFG[k],$k=x=>$('jg'+k+x);if(!$k('Card'))return;
  const B=jgBirth();const who=[B.name,B.year,B.month,B.day,light,grade||'',k==='day'?jgToday().d:''].join('|');
- J.light=light;J.grade=grade||'';J.rec=(grade&&JG_GSUM[grade])||JG_SUM[light];if(J.who!==who){J.who=who;J.S=J.rec;}
+ J.light=light;J.grade=grade||'';J.rec=(grade&&JG_GSUM[grade])?jgGung(grade).S:JG_SUM[light];if(J.who!==who){J.who=who;J.S=J.rec;}
  $k('Badge').className='jgbadge '+light;if(grade&&JG_GSUM[grade]){const m=(JISU.DICT.sumMeanings||{})[J.rec]||{title:'',desc:''};const gl={AA:'G',A:'G',B:'Y',C:'R',CC:'R'}[grade];$k('Badge').className='jgbadge '+gl;
-  $k('Badge').innerHTML='<b>'+LT_EMO[gl]+' '+C.head+' · 일진 등급 '+grade+' '+JG_GNAME[grade]+'</b><span class="jgbt">오늘은 매화역수 일진 등급이 <strong>'+JG_GNAME[grade]+'('+grade+')</strong>입니다. '+esc(JG_GWHY[grade])+'<br>→ <strong>[정합 '+J.rec+' · '+esc(m.title)+']</strong> 부적을 처방합니다. '+esc(String(m.desc).replace(/\[핵심\]\s*/,''))+'</span>';}
+  $k('Badge').innerHTML='<b>'+LT_EMO[gl]+' '+C.head+' · 일진 등급 '+grade+' '+JG_GNAME[grade]+'</b><span class="jgbt">오늘은 매화역수 일진 등급이 <strong>'+JG_GNAME[grade]+'('+grade+')</strong>입니다. '+esc(JG_GWHY[grade])+'<br>→ <strong>[정합 '+J.rec+' · '+esc(m.title)+']</strong> 부적을 처방합니다. '+esc(String(m.desc).replace(/\[핵심\]\s*/,''))+(k==='day'?'<br><small>'+jgGungNote(jgGung(grade))+'</small>':'')+'</span>';}
  else $k('Badge').innerHTML='<b>'+LT_EMO[light]+' '+C.head+' · '+C.word[light]+'</b>'+esc(C.badge[light]);
  $k('Sum').value=J.S;$k('Lang').textContent=J.mode==='hanja'?'한글로 보기':'한문 보기';$k('Theme').textContent=J.theme==='ink'?'금빛으로':'먹색으로';
  $k('Sum').onchange=()=>{J.S=+$k('Sum').value;jgDraw(k);};
@@ -1994,7 +2015,7 @@ function jgZoom(k){if(!jgAuthed()){jgAuth(k,()=>jgZoom(k));return;}const src=$('
 function jgZoomClose(){const ov=$('jgZoomOv');if(ov){ov.remove();document.body.style.overflow='';}}
 window.addEventListener('popstate',()=>{if($('jgZoomOv'))jgZoomClose();});
 /* 도식 안내: 정합수 77~109 뜻을 보고 골라서 바로 바꿈 */
-function jgGuide(k){const J=JG[k],rec=J.rec||JG_SUM[J.light]||93,M=JISU.DICT.sumMeanings;let h='<div class="jgg-intro">오늘 일운에 맞춘 처방은 <b>'+rec+'</b>입니다. 매화역수 일진 등급에 따라 대길 <b>100</b> · 길 <b>99</b> · 보통 <b>93</b> · 흉 <b>88</b> · 대흉 <b>85</b>가 기본이며, 목적에 맞는 수를 골라 [이 도식으로 바꾸기]를 누르면 부적이 바로 바뀝니다.</div>';
+function jgGuide(k){const J=JG[k],rec=J.rec||JG_SUM[J.light]||93,M=JISU.DICT.sumMeanings;let h='<div class="jgg-intro">오늘 일운에 맞춘 처방은 <b>'+rec+'</b>입니다. 매화역수 일진 등급의 중궁수(대길 <b>102</b> · 길 <b>99</b> · 보통 <b>93</b> · 흉 <b>88</b> · 대흉 <b>85</b>)에 생월·생일·오늘 일진으로 낙서 구궁 9궁을 짚어 정해지며, 목적에 맞는 수를 골라 [이 도식으로 바꾸기]를 누르면 부적이 바로 바뀝니다.</div>';
  for(let s=77;s<=109;s++){const m=M[s]||{title:'',desc:''};const core=/\[핵심\]/.test(m.desc);
   h+='<div class="jgg-item'+(s===J.S?' on':'')+'"><div class="jgg-hd"><b class="jgg-n">'+s+'</b><span class="jgg-t">'+esc(m.title)+'</span>'+(s===rec?'<span class="jgg-tag rec">오늘 처방</span>':'')+(s===J.S?'<span class="jgg-tag cur">지금 선택</span>':'')+(core?'<span class="jgg-tag core">핵심</span>':'')+'</div>'+
    '<div class="jgg-d">'+esc(m.desc.replace(/\[핵심\]\s*/,''))+'</div>'+(s===J.S?'':'<button type="button" class="btn sub jgg-pick" data-s="'+s+'">이 도식으로 바꾸기</button>')+'</div>';}
