@@ -652,7 +652,10 @@ function make(o){
   if(!(M>=1&&M<=12&&D>=1&&D<=31))return {error:'생월·생일을 바르게 입력하세요.'};
   if(!(S>=77&&S<=109))return {error:'정합수는 77~109 사이에서 고르세요.'};
   var nz=normalize(M,D),t0=now();
-  var r=findPlate(nz.M,nz.D,S,(year*10000+M*100+D)*131+S+((+o.seedExtra||0)*7919));
+  /* 2026-12-04: 이름 글자도 배치 계산에 넣음 — 한날한시에 태어난 쌍둥이도 이름이 다르면 숫자 배치가 달라져
+     '나만의 귀문도'가 된다 (정합수·중심축 생월/생일은 그대로). */
+  var nh=0;for(var ci=0;ci<name.length;ci++)nh=(nh*31+name.charCodeAt(ci))%1000003;
+  var r=findPlate(nz.M,nz.D,S,(year*10000+M*100+D)*131+S+((+o.seedExtra||0)*7919)+nh*977);
   if(!r)return {error:'이 생년월일로는 정합수 '+S+' 부근 배치가 수학적으로 매우 어렵습니다. 83~102 사이(특히 88·93·99·100)를 골라 주세요.'};
   return {name:name,year:year,M0:M,D0:D,M:nz.M,D:nz.D,S:r.S,reqS:S,board:r.board,top:r.top,bot:r.bot,
           tier:r.tier,label:r.label,steps:nz.steps,ms:Math.round(now()-t0)};
