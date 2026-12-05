@@ -1885,7 +1885,7 @@ function jgGung(grade){const c=JG_GSUM[grade];if(!c)return null;const B=jgBirth(
  if(!(B.month>=1&&B.month<=12&&B.day>=1&&B.day<=31))return {S:c,gung:5,center:c,ok:false};
  const nz=JISU.normalize(+B.month,+B.day),di=dayIdxOfJ(jdn(T.y,T.m,T.d)),no=di+1,sum=nz.M+nz.D+no,g=sum%9||9;
  return {S:c+(g-5),gung:g,center:c,M:nz.M,D:nz.D,gzName:gzK(di),no:no,sum:sum,ok:true};}
-function jgGungNote(G){if(!G||!G.ok)return '';return '구궁 산출: 생월 '+G.M+' + 생일 '+G.D+' + 오늘 일진 '+G.gzName+'('+G.no+') = '+G.sum+' → 9로 나눈 나머지 '+(G.sum%9)+(G.sum%9===0?'(9궁)':'')+' → <b>'+G.gung+'궁</b> → 중궁 '+G.center+(G.gung===5?' 그대로':' '+(G.gung>5?'+ ':'− ')+Math.abs(G.gung-5))+' = <b>'+G.S+'</b>';}
+function jgGungNote(G){if(!G||!G.ok)return '';return '구궁 산출: 생월 '+G.M+' + 생일 '+G.D+' + 오늘 일진 '+G.gzName+'('+G.no+') = '+G.sum+' → 9로 나눈 나머지 '+(G.sum%9)+(G.sum%9===0?'(9궁)':'')+' → <strong>'+G.gung+'궁</strong> → 중궁 '+G.center+(G.gung===5?' 그대로':' '+(G.gung>5?'+ ':'− ')+Math.abs(G.gung-5))+' = <strong>'+G.S+'</strong>';}
 const JG_GNAME={AA:'대길',A:'길',B:'보통',C:'흉',CC:'대흉'};
 const JG_GWHY={AA:'모든 기운이 활짝 열린 날이니, 그동안 쌓은 역량이 세상에 드러나 명예가 오르는 102를 중궁에 두고 구궁으로 처방합니다.',
  A:'상승 기운이 들어온 날이니, 주역 최고 양수의 중첩으로 성취 기운을 최고조로 끌어올립니다.',
