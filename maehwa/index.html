@@ -2567,5 +2567,20 @@ window.addEventListener('afterprint',()=>{document.body.style.zoom=document.body
 $('langBtn').onclick=()=>setLang(LANG==='hangul'?'hanja':'hangul');setLang(LANG);
 mhInit();
 </script>
+<script>
+/* ===== 상담 결과 링크(전문가용에서 보낸 것): 전자 서명이 맞으면 그 한 사람만 전체 상세 풀이 ===== */
+var MH_FULL=false;
+(function(){try{var p=new URLSearchParams(location.search),k=p.get('k');if(!k||!p.get('b')||!(window.crypto&&crypto.subtle))return;
+ var msg=[p.get('n')||'',p.get('s')||'',p.get('c')||'',p.get('b')||'',p.get('t')||''].join('|');
+ var sig=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)});
+ crypto.subtle.importKey('jwk',{"kty": "EC", "crv": "P-256", "x": "1JWDTyn_9TUDLXol9eQTUuVBdRxcTm9RRmQ_qqOKwK0", "y": "ABwujPS4L7IJGuBVz_awuDjGFayeTmOK_wCavaReCCw"},{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
+ .then(function(key){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,sig,new TextEncoder().encode(msg));})
+ .then(function(ok){if(!ok)return;MH_FULL=true;document.body.classList.add('fullshare');
+   AUTH.user={uid:'share',name:p.get('n')||'고객'};
+   mhQuota=function(){return true;};
+   mhBar=function(){var b=$('mbar');if(b)b.innerHTML='<span>📩 풍백테크 상담 결과 — '+esc(p.get('n')||'')+'님 전체 풀이</span>';};
+   mhBar();run();}).catch(function(){});}catch(e){}})();
+</script>
+<style>body.fullshare #inputCard,body.fullshare #plCard,body.fullshare .fqbtns,body.fullshare .fqshared,body.fullshare #famQuick .fqlist{display:none!important}</style>
 </body>
 </html>
